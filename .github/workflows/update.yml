@@ -1,0 +1,78 @@
+name: Update from Strikers Hub
+
+# Kyiv-time schedule (GitHub cron is UTC, so both winter UTC+2 and summer UTC+3 lines are listed;
+# the "gate" step keeps only the lines of the offset that is in force today):
+#   20:00-22:00 every 10 min · 22:00-23:00 every 30 min · 23:00 once
+#   00:00-12:00 nothing · 12:00 and 16:00 · 18:00
+on:
+  schedule:
+    # winter (Kyiv = UTC+2)
+    - cron: "*/10 18,19 * * *"
+    - cron: "0,30 20 * * *"
+    - cron: "0 21 * * *"
+    - cron: "0 10,14 * * *"
+    - cron: "0 16 * * *"
+    # summer (Kyiv = UTC+3)
+    - cron: "*/10 17,18 * * *"
+    - cron: "0,30 19 * * *"
+    - cron: "0 20 * * *"
+    - cron: "0 9,13 * * *"
+    - cron: "0 15 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: hub-update
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Gate by Kyiv time
+        id: gate
+        env:
+          SCHED: ${{ github.event.schedule }}
+        run: |
+          OFF=$(TZ=Europe/Kyiv date +%z)
+          case "$SCHED" in
+            "") GO=true ;;
+            "*/10 18,19 * * *"|"0,30 20 * * *"|"0 21 * * *"|"0 10,14 * * *"|"0 16 * * *")
+              [ "$OFF" = "+0200" ] && GO=true || GO=false ;;
+            *)
+              [ "$OFF" = "+0300" ] && GO=true || GO=false ;;
+          esac
+          echo "Kyiv now: $(TZ=Europe/Kyiv date '+%F %H:%M %z'), schedule '$SCHED' -> $GO"
+          echo "go=$GO" >> "$GITHUB_OUTPUT"
+
+      - if: steps.gate.outputs.go == 'true'
+        uses: actions/checkout@v4
+
+      - if: steps.gate.outputs.go == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - if: steps.gate.outputs.go == 'true'
+        name: Install headless browser
+        run: |
+          npm install --no-save --no-package-lock playwright@1.49.1
+          npx playwright install --with-deps chromium
+
+      - if: steps.gate.outputs.go == 'true'
+        name: Read Strikers Hub
+        run: node tools/update.mjs
+
+      - if: ${{ !cancelled() && steps.gate.outputs.go == 'true' }}
+        name: Publish changes
+        run: |
+          git config user.name "iff-site-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add league.json hub.json friday.json logos
+          if git diff --cached --quiet; then echo "Nothing new"; exit 0; fi
+          git commit -m "Auto-update from Strikers Hub"
+          git pull --rebase
+          git push
