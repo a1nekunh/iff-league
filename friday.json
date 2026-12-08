@@ -108,6 +108,14 @@
           "logo": "logos/t-acheron-fc.png",
           "country": "",
           "players": "6/7"
+        },
+        {
+          "key": "fc-dinamo-tbilisi",
+          "name": "FC Dinamo Tbilisi",
+          "hub": "9a71268b-00ba-4585-9b30-ad39604eab3f",
+          "logo": "logos/ml-fc-dinamo-tbilisi.webp",
+          "country": "",
+          "players": "7/7"
         }
       ],
       "bracket": [],
