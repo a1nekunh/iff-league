@@ -329,11 +329,6 @@ button.btn:disabled{opacity:.5;cursor:default}
 .post .lk{color:var(--mut);font-size:12px;margin-top:4px}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:60;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:12px 18px;box-shadow:0 10px 30px rgba(0,0,0,.5);max-width:90vw}
 .toast.bad{border-color:#7f1d1d;background:#3b1220;color:#fecaca}
-.ini{display:inline-grid;place-items:center;border-radius:50%;background:linear-gradient(135deg,var(--c1,#334155),var(--c2,#1e293b));color:#fff;font-weight:900;font-size:.36em;letter-spacing:.02em}
-.crest.ini{font-size:18px}.ico.ini{font-size:8px}
-.adm td input,.adm td select{width:100%;min-width:70px;background:var(--bg2);border:1px solid var(--line);border-radius:8px;padding:7px 9px;color:var(--txt);font-size:14px}
-.adm td .btn{padding:7px 11px;font-size:13px;white-space:nowrap}
-.adm .acts{display:flex;gap:6px;justify-content:flex-end}
 .links input{width:100%;background:var(--bg2);border:1px solid var(--line);border-radius:8px;padding:6px 8px;color:var(--mut);font-size:12px}
 </style>
 </head>
@@ -349,7 +344,6 @@ button.btn:disabled{opacity:.5;cursor:default}
     <a href="#/clubs" data-r="clubs">Clubs</a>
     <a href="#/players" data-r="players">Players</a>
     <a href="#/transfers" data-r="transfers">Transfers</a>
-    <a href="#/admin" data-r="admin" id="nav-admin" hidden>Admin</a>
   </nav>
 </div></header>
 
@@ -398,10 +392,7 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const m = v => (v == null ? '—' : (Math.round(v * 10) / 10).toFixed(1).replace(/\.0$/, '') + 'M');
 const num = v => (v == null || v === '' ? '—' : esc(v));
-// Клуб, созданный в админке (нет в CLUBS) — без эмблемы: кружок с инициалами
-const logo = (c, cls = 'crest') => c.custom
-  ? `<span class="${cls} ini" style="--c1:${c.c1};--c2:${c.c2}" title="${esc(c.name)}">${esc(initials(c.name))}</span>`
-  : `<img class="${cls}" src="logos/${c.id}.svg" alt="${esc(c.name)}" loading="lazy">`;
+const logo = (c, cls = 'crest') => `<img class="${cls}" src="logos/${c.id}.svg" alt="${esc(c.name)}" loading="lazy">`;
 
 // Вызов функции базы. Ошибки сервера (правила трансферов) приходят текстом в message.
 async function rpc(fn, args) {
@@ -425,7 +416,7 @@ let ME = null;       // {role:'captain', team_id} | {role:'player', player_id} |
   if (mm) {
     CODE = mm[1].toLowerCase();
     sessionStorage.setItem('iff_code', CODE);
-    history.replaceState(null, '', location.pathname + location.search + (/^#admin=/i.test(location.hash) ? '#/admin' : '#/transfers'));
+    history.replaceState(null, '', location.pathname + location.search + '#/transfers');
   }
 }
 async function whoami() {
@@ -546,22 +537,12 @@ function parseMaster(j, season) {
 function build(st) {
   const byTeam = {};
   const clubs = CLUBS.map(c => {
-    const part = t => t.name.replace(/\s*\(.*$/, '').trim().toLowerCase(), k = c.key.toLowerCase();
-    const t = (st.teams || []).find(t => part(t) === k) || (st.teams || []).find(t => part(t).startsWith(k + ' ') || part(t) === c.name.toLowerCase());
+    const t = (st.teams || []).find(t => t.name.toLowerCase().startsWith(c.key.toLowerCase()));
     const cap = t ? ((t.name.match(/\(([^)]*)\)/) || [])[1] || '') : '';
     const club = {...c, team: t, captain: cap.trim(), players: []};
     if (t) byTeam[t.id] = club;
     return club;
   });
-  // Клубы из базы, которых нет в CLUBS (созданы в админке): тот же вид, без эмблемы
-  for (const t of st.teams || []) {
-    if (byTeam[t.id]) continue;
-    const name = t.name.replace(/\s*\(.*$/, '').trim() || 'Club';
-    const club = {id: 't' + t.id, key: name, name, c1: '#475569', c2: '#1e293b', tc: '#64748b', custom: true,
-      team: t, captain: ((t.name.match(/\(([^)]*)\)/) || [])[1] || '').trim(), players: []};
-    byTeam[t.id] = club;
-    clubs.push(club);
-  }
   const players = [];
   const transfers = Array.isArray(st.transfers) ? st.transfers : null;   // null — база ещё без трансферов
   const moved = new Set((transfers || []).filter(t => t.status === 'done').map(t => t.player_id));
@@ -1372,86 +1353,8 @@ document.addEventListener('click', async e => {
   } catch (err) { toast(err.message, true); bt.disabled = false; }
 });
 
-// ---- админка: клубы и капитаны (#/admin) ----
-// Открывается по ссылке ведущего #admin=код. Права проверяет база (adm_team_* в supabase.sql):
-// без кода ведущего любой запрос отклоняется, поэтому прятать страницу в коде не нужно.
-let adm = {codes: null, confirm: ''};
-const isHost = () => !!ME && ME.role === 'host';
-function adminPage() {
-  const head = `<div class="hero"><div class="wrap"><div class="kick">Host</div><h1 class="gold">Admin</h1>
-    <p>Clubs and captains of the Draft League. Changes go live for everyone at once.</p></div></div>`;
-  if (!isHost()) return head + `<div class="wrap"><section><div class="box muted">This page opens with the host link only.</div></section></div>`;
-  const clubs = S.clubs.filter(c => c.team).sort((a, b) => a.team.ord - b.team.ord || a.team.id - b.team.id);
-  const names = [...new Set(S.players.filter(p => !p.captain).map(p => p.name))].sort((a, b) => a.localeCompare(b));
-  const sure = k => adm.confirm === k;
-  const rows = clubs.map(c => { const id = c.team.id;
-    return `<tr><td style="width:34px">${logo(c, 'ico')}</td>
-      <td><input id="a-n-${id}" value="${esc(c.custom ? c.name : c.team.name.replace(/\s*\(.*$/, '').trim())}" maxlength="40"></td>
-      <td><input id="a-c-${id}" value="${esc(c.captain)}" maxlength="40" list="a-pl" placeholder="no captain"></td>
-      <td style="width:110px"><input id="a-v-${id}" type="number" min="0" step="0.1" value="${esc(+c.team.fee * 2)}"></td>
-      <td class="r">${squad(c)}</td><td class="r">${m(c.spent)}</td>
-      <td><div class="acts"><button class="btn" data-adm="save" data-id="${id}">Save</button>
-        <button class="btn no" data-adm="del" data-id="${id}">${sure('del' + id) ? 'Sure? Delete' : 'Delete'}</button></div></td></tr>`; }).join('');
-  const codes = adm.codes ? `<section><div class="box links"><h4>Captain links — send each captain their own, never post them</h4>
-      ${adm.codes.length ? adm.codes.map(k => { const c = CL(k.team_id);
-        return `<div class="offer"><div class="who" style="min-width:160px"><b>${esc(c ? c.name : k.name)}</b><div class="sub">${esc(c && c.captain ? 'Captain ' + c.captain : 'no captain')}</div></div>
-          <input readonly value="${esc(location.origin + location.pathname + '#cap=' + k.code)}" style="flex:2" onclick="this.select()">
-          <button class="btn ghost" data-adm="newlink" data-id="${k.team_id}">${sure('link' + k.team_id) ? 'Sure? Old link stops working' : 'New link'}</button></div>`; }).join('')
-        : '<div class="muted">No clubs yet.</div>'}</div></section>` : '';
-  return head + `<div class="wrap">
-    <section><div class="me"><div><div class="muted">Host</div><h4>Admin desk</h4></div>
-      <div class="nums"><button class="btn ghost" data-adm="codes">${adm.codes ? 'Hide captain links' : 'Captain links'}</button>
-      <a class="btn ghost" href="#/transfers">Transfers</a><button class="btn ghost" data-adm="out">Exit</button></div></div></section>
-    ${codes}
-    <section><div class="sh"><h3>Clubs</h3><span class="muted">Captain value: half of it is paid from the club budget</span></div>
-      <div class="tw adm"><table><thead><tr><th></th><th>Club</th><th>Captain</th><th>Captain value, M</th><th class="r">Players</th><th class="r">Spent</th><th></th></tr></thead>
-      <tbody>${rows || '<tr><td colspan="7" class="muted">No clubs yet.</td></tr>'}</tbody></table></div>
-      <datalist id="a-pl">${names.map(n => `<option value="${esc(n)}">`).join('')}</datalist></section>
-    <section><div class="box" style="max-width:520px"><h4>New club</h4><div class="form">
-      <label>Club name<input id="a-new-n" maxlength="40" placeholder="e.g. Chelsea"></label>
-      <label>Captain<input id="a-new-c" maxlength="40" list="a-pl" placeholder="nickname"></label>
-      <label>Captain value, M<input id="a-new-v" type="number" min="0" step="0.1" value="0"></label>
-      <div class="muted" style="font-size:13px">The club gets its own captain link right away (see Captain links). A club can be deleted only while it has no players and no transfers.</div>
-      <button class="btn" data-adm="add">Add club</button></div></div></section>
-  </div>`;
-}
-document.addEventListener('click', async e => {
-  const bt = e.target.closest('[data-adm]');
-  if (!bt || !isHost()) return;
-  const act = bt.dataset.adm, id = +bt.dataset.id, v = x => $(x) ? $(x).value : '';
-  const run = async (fn, args, msg) => {
-    bt.disabled = true;
-    try { apply(await rpc(fn, {c: CODE, ...args})); adm.confirm = ''; toast(msg); route(); }
-    catch (err) { toast(err.message, true); bt.disabled = false; }
-  };
-  if (act === 'out') { logout(); adm = {codes: null, confirm: ''}; location.hash = '#/'; return; }
-  if (act === 'codes') {
-    if (adm.codes) { adm.codes = null; route(); return; }
-    try { adm.codes = await rpc('captain_codes', {c: CODE}); route(); } catch (err) { toast(err.message, true); }
-    return;
-  }
-  if (act === 'add') {
-    if (!v('a-new-n').trim()) return toast('Enter the club name', true);
-    return run('adm_team_add', {p_name: v('a-new-n'), p_captain: v('a-new-c'), p_cap_value: +v('a-new-v') || 0}, 'Club added')
-      .then(async () => { if (adm.codes) { adm.codes = await rpc('captain_codes', {c: CODE}).catch(() => adm.codes); route(); } });
-  }
-  if (act === 'save') return run('adm_team_edit', {tid: id, p_name: v('a-n-' + id), p_captain: v('a-c-' + id), p_cap_value: v('a-v-' + id) === '' ? null : +v('a-v-' + id)}, 'Saved');
-  if (act === 'del') {
-    if (adm.confirm !== 'del' + id) { adm.confirm = 'del' + id; route(); return; }
-    return run('adm_team_delete', {tid: id}, 'Club deleted').then(() => { if (adm.codes) adm.codes = adm.codes.filter(k => k.team_id !== id); route(); });
-  }
-  if (act === 'newlink') {
-    if (adm.confirm !== 'link' + id) { adm.confirm = 'link' + id; route(); return; }
-    bt.disabled = true;
-    try { const k = await rpc('new_captain_code', {c: CODE, tid: id}); adm.codes = adm.codes.map(x => x.team_id === id ? {...x, code: k} : x);
-      adm.confirm = ''; toast('New link made. Send it to the captain'); route(); }
-    catch (err) { toast(err.message, true); bt.disabled = false; }
-  }
-});
-
 function route() {
   closeModal();
-  $('nav-admin').hidden = !isHost();
   const [, page = '', arg = '', arg2 = ''] = (location.hash.replace(/^#/, '') || '/').split('/');
   for (const a of document.querySelectorAll('#nav a'))
     a.classList.toggle('on', a.dataset.r === (page === 'club' ? 'clubs' : page || 'home'));
@@ -1475,7 +1378,6 @@ function route() {
   else if (page === 'clubs') app.innerHTML = clubsPage();
   else if (page === 'club') app.innerHTML = clubPage(decodeURIComponent(arg));
   else if (page === 'transfers') { app.innerHTML = transfersPage(); bindTransfers(); }
-  else if (page === 'admin') app.innerHTML = adminPage();
   else if (page === 'players') {
     app.innerHTML = playersPage(); drawGrid();
     $('q').oninput = e => { filt.q = e.target.value; drawGrid(); };
