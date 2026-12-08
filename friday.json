@@ -5,9 +5,19 @@
     "name": "Friday Cup",
     "about": "Weekly IFF knockout cup, every Friday. Up to 16 teams, one match per tie: lose once and you are out, the last team standing wins.",
     "format": "Single elimination · 8–16 teams",
-    "settings": ["5v5", "10 min", "Oddshot Stadium", "Golden goal on", "Steam", "Open registration"],
+    "settings": [
+      "5v5",
+      "10 min",
+      "Oddshot Stadium",
+      "Golden goal on",
+      "Steam",
+      "Open registration"
+    ],
     "prize": "Hub Title",
-    "staff": ["Aine", "aiku"],
+    "staff": [
+      "Aine",
+      "aiku"
+    ],
     "minTeams": 8,
     "maxTeams": 16
   },
@@ -19,11 +29,86 @@
       "regCloses": "2026-12-11T19:30:00+02:00",
       "status": "Registration",
       "teams": [
-        {"key": "leicester-city-fc", "name": "Leicester City FC", "hub": "7a4a3ce5-1003-406d-be81-5d3d4fcd2381", "logo": "logos/ml-leicester-city-fc.webp", "country": "United Kingdom", "players": "7/7"},
-        {"key": "ajax-football-club", "name": "Ajax Football Club", "hub": "97aae081-997a-4d9b-bf2a-199957cf5c17", "logo": "logos/t-ajax-football-club.webp", "country": "Turkey", "players": "7/7"},
-        {"key": "gaychester-city", "name": "Gaychester City", "hub": "335e107c-cdac-440c-a26b-23a23e841745", "logo": "logos/t-gaychester-city.webp", "country": "Bosnia and Herzegovina", "players": "5/7"},
-        {"key": "dingil-city", "name": "Dingil City", "hub": "5d2b9120-39a2-4688-ba8c-42c3234b1b94", "logo": "logos/t-dingil-city.png", "country": "Turkey", "players": "6/7"},
-        {"key": "traktora-fc", "name": "TRAKTORA FC", "hub": "ff7e2de8-b8f7-4a08-a0c4-caf846838c78", "logo": "logos/ml-traktora-fc.webp", "country": "Russia", "players": "6/7"}
+        {
+          "key": "leicester-city-fc",
+          "name": "Leicester City FC",
+          "hub": "7a4a3ce5-1003-406d-be81-5d3d4fcd2381",
+          "logo": "logos/ml-leicester-city-fc.webp",
+          "country": "United Kingdom",
+          "players": "7/7"
+        },
+        {
+          "key": "ajax-football-club",
+          "name": "Ajax Football Club",
+          "hub": "97aae081-997a-4d9b-bf2a-199957cf5c17",
+          "logo": "logos/t-ajax-football-club.webp",
+          "country": "Turkey",
+          "players": "6/7"
+        },
+        {
+          "key": "gaychester-city",
+          "name": "Gaychester City",
+          "hub": "335e107c-cdac-440c-a26b-23a23e841745",
+          "logo": "logos/t-gaychester-city.webp",
+          "country": "Bosnia and Herzegovina",
+          "players": "5/7"
+        },
+        {
+          "key": "dingil-city",
+          "name": "Dingil City",
+          "hub": "5d2b9120-39a2-4688-ba8c-42c3234b1b94",
+          "logo": "logos/t-dingil-city.png",
+          "country": "Turkey",
+          "players": "6/7"
+        },
+        {
+          "key": "traktora-fc",
+          "name": "TRAKTORA FC",
+          "hub": "ff7e2de8-b8f7-4a08-a0c4-caf846838c78",
+          "logo": "logos/ml-traktora-fc.webp",
+          "country": "Russia",
+          "players": "6/7"
+        },
+        {
+          "key": "werder-veremem",
+          "name": "Werder Veremem",
+          "hub": "0ea8f81b-41d5-43aa-934b-0836969109bc",
+          "logo": "logos/t-werder-veremem.webp",
+          "country": "",
+          "players": "7/7"
+        },
+        {
+          "key": "castrum",
+          "name": "Castrum",
+          "hub": "de105996-fb21-4b2f-9f80-ec0af9668002",
+          "logo": "logos/t-castrum.webp",
+          "country": "",
+          "players": "7/7"
+        },
+        {
+          "key": "fc-aero",
+          "name": "Fc Aero",
+          "hub": "059d4aed-c673-4d76-86bd-5b54cca40ce5",
+          "logo": "logos/t-fc-aero.webp",
+          "country": "",
+          "players": "5/7"
+        },
+        {
+          "key": "dynanmo-pierdonsk",
+          "name": "Dynanmo Pierdońsk",
+          "hub": "bd5cd2fe-7b60-4f4e-a57e-3ca0c52fdb91",
+          "logo": "logos/t-dynanmo-pierdonsk.webp",
+          "country": "",
+          "players": "6/7"
+        },
+        {
+          "key": "acheron-fc",
+          "name": "Acheron FC",
+          "hub": "fa3456d4-f80c-487c-a0fd-9935d0234698",
+          "logo": "logos/t-acheron-fc.png",
+          "country": "",
+          "players": "6/7"
+        }
       ],
       "bracket": [],
       "winner": null
