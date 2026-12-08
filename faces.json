@@ -253,6 +253,30 @@
                                "y":  0.16,
                                "w":  0.26
                            },
+                  "andrei":  {
+                               "src":  "faces/andrei.webp",
+                               "x":  0.488,
+                               "y":  0.19,
+                               "w":  0.12
+                           },
+                  "august":  {
+                               "src":  "faces/august.webp",
+                               "x":  0.436,
+                               "y":  0.13,
+                               "w":  0.33
+                           },
+                  "winner":  {
+                               "src":  "faces/winner.webp",
+                               "x":  0.479,
+                               "y":  0.112,
+                               "w":  0.31
+                           },
+                  "kevinfo":  {
+                               "src":  "faces/kevinfo.png",
+                               "x":  0.52,
+                               "y":  0.136,
+                               "w":  0.38
+                           },
                   "neo":  {
                                "src":  "faces/neo.webp",
                                "x":  0.5,
