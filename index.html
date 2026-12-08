@@ -1,0 +1,1423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://szjxxnzlgkoevsddbsad.supabase.co; base-uri 'none'; form-action 'none'">
+<title>International Football Federation</title>
+<link rel="icon" href="logos/iff.webp" type="image/webp">
+<style>
+:root{
+  --bg:#0a0e17; --bg2:#111827; --panel:#151c2c; --line:#253049; --txt:#e8ecf4; --mut:#8a96ad;
+  --gold:#f2c14e; --gold2:#b8862b; --acc:#3ea6ff;
+  --r:14px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.45 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif}
+a{color:inherit;text-decoration:none}
+button,input,select{font:inherit;color:inherit}
+.wrap{max-width:1200px;margin:0 auto;padding:0 20px}
+
+/* шапка */
+header{position:sticky;top:0;z-index:20;background:rgba(10,14,23,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;gap:22px;min-height:62px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800}
+.logo .mark{width:44px;height:44px;object-fit:contain;filter:drop-shadow(0 2px 4px rgba(0,0,0,.5))}
+.hero .fed{display:flex;align-items:center;gap:34px;flex-wrap:wrap}
+.hero .fed img{width:clamp(140px,22vw,230px);height:auto;filter:drop-shadow(0 10px 30px rgba(0,0,0,.6))}
+.hero .fed > div{flex:1;min-width:260px}
+.logo small{display:block;color:var(--mut);font-weight:500;font-size:11px;letter-spacing:.12em;text-transform:uppercase}
+nav{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap}
+nav a{padding:8px 14px;border-radius:999px;color:var(--mut);font-weight:600}
+nav a:hover{color:var(--txt);background:var(--panel)}
+nav a.on{color:#1a1204;background:var(--gold)}
+
+/* верх страниц */
+.hero{position:relative;overflow:hidden;border-bottom:1px solid var(--line);
+  background:radial-gradient(1200px 400px at 80% -10%,rgba(242,193,78,.18),transparent 60%),
+             radial-gradient(900px 400px at 0% 120%,rgba(62,166,255,.14),transparent 60%),var(--bg)}
+.hero .wrap{padding:60px 20px 48px}
+.hero .kick{color:var(--gold);font-weight:700;letter-spacing:.22em;text-transform:uppercase;font-size:13px}
+.hero h1{margin:10px 0 6px;font-size:clamp(34px,6vw,64px);line-height:1.02;font-weight:900}
+.hero h1.gold{color:var(--gold);text-transform:uppercase}
+.hero p{color:var(--mut);max-width:640px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-top:30px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px}
+.stat b{display:block;font-size:26px}
+.stat span{color:var(--mut);font-size:13px}
+
+section{padding:34px 0}
+.sh{display:flex;align-items:end;justify-content:space-between;gap:12px;margin-bottom:16px}
+.sh h3{margin:0;font-size:24px;text-transform:uppercase}
+.sh a{color:var(--gold);font-weight:600}
+.muted{color:var(--mut)}
+
+/* соревнования на главной */
+.comp{display:grid;grid-template-columns:1.4fr 1fr;gap:16px}
+.comp .big{position:relative;overflow:hidden;border-radius:18px;border:1px solid var(--line);padding:28px;
+  background:linear-gradient(135deg,rgba(242,193,78,.16),var(--panel) 55%)}
+.comp .big:hover{border-color:var(--gold)}
+.comp .big h4{margin:6px 0 4px;font-size:34px;font-weight:900;text-transform:uppercase}
+.comp .tag{display:inline-block;font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#1a1204;background:var(--gold);padding:3px 9px;border-radius:6px}
+.crow{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0}
+.crow img{width:44px;height:44px;object-fit:contain;filter:drop-shadow(0 2px 4px rgba(0,0,0,.5))}
+.comp .side{border-radius:18px;border:1px solid var(--line);background:var(--panel);padding:24px;display:flex;flex-direction:column;gap:10px}
+.comp .side h4{margin:0;font-size:20px}
+@media (max-width:760px){.comp{grid-template-columns:1fr}}
+
+/* клубы */
+.clubs{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.club{position:relative;overflow:hidden;border-radius:var(--r);border:1px solid var(--line);background:var(--panel);padding:18px;transition:transform .15s,border-color .15s}
+.club:hover{transform:translateY(-2px);border-color:var(--tc)}
+.club::before{content:"";position:absolute;inset:0 0 auto 0;height:5px;background:linear-gradient(90deg,var(--c1),var(--c2))}
+.club .top{display:flex;align-items:center;gap:12px}
+.crest{flex:none;width:52px;height:52px;object-fit:contain;filter:drop-shadow(0 2px 5px rgba(0,0,0,.55))}
+.crest.lg{width:96px;height:96px}
+.club h4{margin:0;font-size:19px}
+.club .cap{color:var(--mut);font-size:13px}
+.club .nums{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px}
+.club .nums div{background:var(--bg2);border-radius:10px;padding:8px}
+.club .nums b{display:block;font-size:17px}
+.club .nums span{color:var(--mut);font-size:11px;text-transform:uppercase;letter-spacing:.06em}
+.bar{height:6px;border-radius:9px;background:var(--bg2);margin-top:12px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--c1),var(--c2))}
+
+/* карточки игроков: цвет — цвет клуба */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(178px,1fr));gap:16px}
+.card{--tc:#64748b;position:relative;cursor:pointer;border-radius:16px 16px 22px 22px;padding:12px 12px 14px;min-height:268px;
+  background:linear-gradient(160deg,color-mix(in srgb,var(--tc) 38%,#1b2336) 0%,#141b2b 55%,#0f1522 100%);
+  border:1px solid color-mix(in srgb,var(--tc) 55%,transparent);box-shadow:0 8px 24px rgba(0,0,0,.35);transition:transform .15s,box-shadow .15s;
+  display:flex;flex-direction:column}
+.card:hover{transform:translateY(-3px);box-shadow:0 14px 30px rgba(0,0,0,.5)}
+.card.cap{border:2px solid var(--gold)}
+.card .row1{display:flex;justify-content:space-between;align-items:flex-start;min-height:44px}
+.card .ovr{line-height:1}
+.card .ovr b{display:block;font-size:26px;font-weight:900}
+.card .ovr span{font-size:11px;font-weight:700;color:var(--mut);letter-spacing:.08em}
+.card .row1 img{width:34px;height:34px;object-fit:contain;filter:drop-shadow(0 1px 3px rgba(0,0,0,.6))}
+.capb{font-weight:900;font-size:11px;padding:3px 8px;border-radius:7px;background:var(--gold);color:#1a1204}
+/* портрет: скруглённый квадрат, лицо — ровно в центре */
+.card .ava{position:relative;overflow:hidden;margin:2px auto 6px;width:128px;height:128px;border-radius:16px;display:grid;place-items:center;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--tc) 45%,#0d1320),#0d1320);border:2px solid color-mix(in srgb,var(--tc) 70%,transparent)}
+.mbox .card .ava{width:150px;height:150px}
+/* фото: центр головы (x, y) ставится в центр рамки, w — какая доля ширины снимка влезает в рамку */
+.card .ava img{position:absolute;left:50%;top:50%;max-width:none;height:auto}
+.card .ava svg{width:56%;height:56%;opacity:.35;margin-top:14%}
+.card .nm{text-align:center;font-weight:800;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card .cl{display:flex;justify-content:center;align-items:center;gap:6px;color:var(--mut);font-size:12px;margin-top:2px;min-height:18px}
+.card .mini{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-top:10px;text-align:center;font-size:12px}
+.card .mini b{display:block;font-size:14px}
+.card .mini span{color:var(--mut);font-size:10px;letter-spacing:.06em}
+.card .price{margin-top:auto;padding-top:10px;text-align:center}
+.card .price b{font-size:22px;color:var(--gold);font-weight:900}
+.card .price span{display:block;color:var(--mut);font-size:11px;text-transform:uppercase;letter-spacing:.1em}
+.badge{display:inline-block;font-size:11px;font-weight:700;padding:2px 7px;border-radius:6px;background:var(--bg2);color:var(--mut);border:1px solid var(--line)}
+.ico{width:18px;height:18px;object-fit:contain;vertical-align:middle}
+
+/* фильтры */
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:18px}
+.tools input,.tools select{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:9px 12px}
+.tools input{flex:1;min-width:200px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:6px 12px;cursor:pointer;font-weight:700;font-size:13px}
+.chip.on{background:var(--txt);color:var(--bg)}
+
+/* страница клуба */
+.chead{display:flex;align-items:center;gap:22px;flex-wrap:wrap;padding:28px;border-radius:var(--r);border:1px solid var(--line);
+  background:linear-gradient(120deg,color-mix(in srgb,var(--tc) 35%,var(--panel)),var(--panel) 60%)}
+.chead h1{margin:0;font-size:38px}
+.chead .nums{display:flex;gap:26px;margin-left:auto;flex-wrap:wrap}
+.chead .nums b{display:block;font-size:24px}
+.chead .nums span{color:var(--mut);font-size:12px;text-transform:uppercase;letter-spacing:.08em}
+table{width:100%;border-collapse:collapse}
+th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--line)}
+th{color:var(--mut);font-size:12px;text-transform:uppercase;letter-spacing:.08em;font-weight:600}
+td.r,th.r{text-align:right}
+tr.click{cursor:pointer}
+tr.click:hover td{background:var(--panel)}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r)}
+.soon{border:1px dashed var(--line);border-radius:var(--r);padding:30px;text-align:center;color:var(--mut)}
+
+/* окно игрока */
+.modal{position:fixed;inset:0;z-index:50;display:none;place-items:center;background:rgba(0,0,0,.66);padding:20px}
+.modal.on{display:grid}
+.mbox{position:relative;width:min(720px,100%);max-height:90vh;overflow:auto;background:var(--bg2);border:1px solid var(--line);border-radius:18px;padding:22px;display:grid;grid-template-columns:200px 1fr;gap:22px}
+.mbox .card{cursor:default}
+.mbox .card:hover{transform:none}
+.x{position:absolute;top:10px;right:12px;background:none;border:0;font-size:26px;color:var(--mut);cursor:pointer}
+.kv{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px;margin:14px 0}
+.kv div{background:var(--panel);border-radius:10px;padding:10px}
+.kv b{display:block;font-size:20px}
+.kv span{color:var(--mut);font-size:11px;text-transform:uppercase;letter-spacing:.06em}
+.btn{display:inline-block;padding:9px 14px;border-radius:10px;background:var(--gold);color:#1a1204;font-weight:800}
+.btn.ghost{background:var(--bg2);color:var(--txt);border:1px solid var(--line)}
+@media (max-width:640px){.mbox{grid-template-columns:1fr}.mbox .card{max-width:220px;margin:0 auto}}
+
+footer{border-top:1px solid var(--line);margin-top:30px;padding:24px 0 40px;color:var(--mut);font-size:13px}
+footer a{color:var(--gold)}
+.err{background:#3b1220;border:1px solid #7f1d1d;color:#fecaca;padding:12px 16px;border-radius:12px;margin:20px 0}
+.empty{color:var(--mut);padding:30px;text-align:center}
+
+/* турнир: формат, таблица, результаты, расписание */
+.fmt{display:grid;gap:12px;padding:20px;border-radius:var(--r);border:1px solid var(--line);background:linear-gradient(120deg,rgba(242,193,78,.12),var(--panel) 60%)}
+.fmt b{font-size:18px}
+.fm{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:5px;margin-right:3px;font-style:normal;font-size:11px;font-weight:800;color:#fff}
+.lt td,.lt th{padding:9px 10px}
+@media (max-width:520px){.hide-s{display:none}}
+.box.res{padding:8px 14px}
+.rrow{display:grid;gap:2px;padding:8px 0;border-top:1px solid var(--line);font-size:12px}
+.rrow:first-child{border-top:0}
+.rounds{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:14px}
+.rounds.one{grid-template-columns:1fr}
+.round{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px}
+.round.now{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset}
+.round .rh{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.round .rh span{color:var(--mut);font-size:13px}
+.round .rh .tag{margin-left:auto;font-size:10px;font-weight:800;padding:2px 7px;border-radius:5px;background:var(--gold);color:#1a1204}
+.fx{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;padding:8px 6px;border-radius:9px;font-size:14px}
+.fx:hover{background:var(--bg2)}
+.fx .tm{display:flex;align-items:center;gap:7px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fx .tm.h{justify-content:flex-end;text-align:right}
+.fx .tm.w{font-weight:800}
+.fx .sc{min-width:74px;text-align:center;font-weight:800;background:var(--bg2);border:1px solid var(--line);border-radius:8px;padding:4px 8px;font-variant-numeric:tabular-nums}
+.fx.done .sc{color:var(--gold);font-size:16px}
+.fx .sc small{display:block;font-weight:600;color:var(--mut);font-size:10px}
+.fx .sc small:empty{display:none}
+
+/* Master League */
+.mlg{display:inline-grid;place-items:center;flex:none;width:22px;height:22px;border-radius:6px;font-size:9px;font-weight:900;color:#fff;letter-spacing:.02em;box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}
+.mlg.md{width:44px;height:44px;border-radius:11px;font-size:15px}
+.mlg.lg{width:96px;height:96px;border-radius:22px;font-size:32px}
+img.mlg.im{object-fit:contain;width:26px;height:26px;padding:2px;border-radius:7px;background:#dfe5ee;box-shadow:0 1px 3px rgba(0,0,0,.4)}
+img.mlg.im.md{width:48px;height:48px;padding:4px;border-radius:12px}
+img.mlg.im.lg{width:104px;height:104px;padding:8px;border-radius:22px}
+.seasons{display:flex;width:fit-content;max-width:100%;gap:4px;margin-top:20px;padding:4px;border-radius:14px;background:var(--panel);border:1px solid var(--line);flex-wrap:wrap}
+.seasons a{display:flex;align-items:center;gap:10px;padding:8px 16px 8px 10px;border-radius:10px;color:var(--mut);transition:background .15s,color .15s}
+.seasons a:hover{background:var(--bg2);color:var(--txt)}
+.seasons a b{display:grid;place-items:center;width:34px;height:34px;border-radius:9px;background:var(--bg2);border:1px solid var(--line);font-size:13px;font-weight:900;color:var(--txt)}
+.seasons a span{display:grid;font-weight:700;font-size:14px;line-height:1.2}
+.seasons a small{font-size:11px;font-weight:600;color:var(--mut);text-transform:uppercase;letter-spacing:.06em}
+.seasons a.on{background:var(--gold);color:#1a1204}
+.seasons a.on b{background:#1a1204;color:var(--gold);border-color:#1a1204}
+.seasons a.on small{color:#5c4410}
+.seasons a.soon b{border-style:dashed;color:var(--mut)}
+.seasons a.soon.on b{color:var(--gold)}
+/* главная: турниры, команды */
+.tours{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+.tcard{display:flex;flex-direction:column;gap:8px;padding:18px;border-radius:var(--r);border:1px solid var(--line);background:linear-gradient(150deg,rgba(242,193,78,.08),var(--panel) 50%);transition:transform .15s,border-color .15s}
+.tcard:hover{transform:translateY(-2px);border-color:var(--gold)}
+.tk{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);font-weight:700}
+.tst{padding:2px 8px;border-radius:6px;background:var(--bg2);border:1px solid var(--line);white-space:nowrap}
+.tst.done{color:var(--gold);border-color:rgba(242,193,78,.4)}
+.tst.live,.tst.open{color:#4ade80;border-color:rgba(74,222,128,.4)}
+.tst.closed{color:#f59e0b}
+.tst.soon{color:var(--mut);border-style:dashed}
+.tcard h4{margin:0;font-size:19px}
+.twho{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;background:var(--bg2)}
+.twho small{display:block;font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--mut)}
+.tcard .tm{font-size:13px}
+.tlg{display:flex;flex-wrap:wrap;gap:5px;margin-top:auto}
+.tlg .ico{width:22px;height:22px}
+.lbs.four{grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
+.tblock{margin-bottom:22px}
+.tblock .th{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.tblock .th b{font-size:15px;text-transform:uppercase;letter-spacing:.06em}
+.tblock .th a{color:var(--gold);font-weight:600;font-size:14px}
+.tchips{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:8px}
+.tchip{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;background:var(--panel);border:1px solid var(--line);min-width:0}
+.tchip:hover{border-color:var(--gold)}
+.tchip .ico{width:26px;height:26px}
+.tchip span{display:grid;min-width:0}
+.tchip b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px}
+.tchip small{color:var(--mut);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* Friday Cup */
+.bracket{display:grid;grid-template-columns:repeat(4,minmax(200px,1fr));gap:14px;overflow-x:auto;padding-bottom:6px}
+.bcol{display:flex;flex-direction:column;min-width:200px}
+.bh{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);font-weight:700;margin-bottom:8px}
+.bms{display:flex;flex-direction:column;justify-content:space-around;flex:1;gap:10px}
+.bm{display:block;background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+a.bm:hover{border-color:var(--gold)}
+.bt{display:flex;align-items:center;gap:8px;padding:6px 10px;font-size:13px}
+.bt+.bt{border-top:1px solid var(--line)}
+.bt>span:not(.mlg){flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bt b{min-width:16px;text-align:right}
+.bt.w{font-weight:800}.bt.w b{color:var(--gold)}
+.bracket.empty .bt>span:not(.mlg){color:var(--mut)}
+.bracket.empty .bm{border-style:dashed}
+.fst.open{color:#4ade80}.fst.closed{color:#f59e0b}.fst.live{color:#f87171}
+.club.slot{opacity:.45;border-style:dashed}
+.club.slot:hover{transform:none}
+.mhero{display:flex;align-items:center;gap:24px;flex-wrap:wrap}
+.mhero img{width:120px;height:120px;object-fit:contain;filter:drop-shadow(0 4px 12px rgba(0,0,0,.5))}
+.zn td:first-child{box-shadow:inset 4px 0 0 var(--z)}
+tr.hl td{background:color-mix(in srgb,var(--gold) 12%,transparent)}
+.zl{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px;font-size:12px;color:var(--mut)}
+.zl i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.lbs{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.lb{display:flex;align-items:center;gap:10px;padding:8px 4px;border-top:1px solid var(--line)}
+.lb:first-of-type{border-top:0}
+.tots{grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:6px 14px}
+.tots .lb{border-top:0}
+.lt td.fo{white-space:nowrap}
+.mlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(380px,1fr));column-gap:28px}
+.mlist .rrow:nth-child(2){border-top:0}
+@media (max-width:820px){.mlist .rrow:nth-child(2){border-top:1px solid var(--line)}}
+.lb.click{cursor:pointer;border-radius:8px}.lb.click:hover{background:var(--bg2)}
+.lb .n{width:18px;color:var(--mut);font-weight:800;text-align:center}
+.lb .who{flex:1;min-width:0}.lb .who b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lb .who small{color:var(--mut);font-size:12px}
+.lb .v{font-size:20px;font-weight:900;color:var(--gold);font-variant-numeric:tabular-nums}
+.pa{position:relative;overflow:hidden;flex:none;width:34px;height:34px;border-radius:9px;display:inline-grid;place-items:center;background:#0d1320;border:1px solid var(--line)}
+.pa img{position:absolute;left:50%;top:50%;max-width:none;height:auto}
+.pa svg{width:60%;height:60%;opacity:.35;margin-top:20%}
+.pn{display:inline-flex;align-items:center;gap:9px}
+.pn small{display:block;color:var(--mut);font-size:11px}
+th[data-s]{cursor:pointer;user-select:none}
+th[data-s]:hover,th.on{color:var(--gold)}
+.ms td{padding:7px 10px;font-variant-numeric:tabular-nums}
+.ms th{padding:9px 10px}
+.tech{color:#f59e0b !important}
+.champ{display:inline-flex;align-items:center;gap:12px;margin-top:18px;padding:10px 16px;border-radius:14px;border:1px solid var(--gold);background:rgba(242,193,78,.1)}
+.champ b{font-size:18px}
+details.rules summary{cursor:pointer;color:var(--gold);font-weight:700}
+details.rules dl{display:grid;grid-template-columns:150px 1fr;gap:6px 14px;margin:12px 0 0}
+details.rules dt{font-weight:800}details.rules dd{margin:0;color:var(--mut)}
+@media (max-width:640px){details.rules dl{grid-template-columns:1fr}}
+
+/* трансферы */
+.ban{display:inline-block;font-size:10px;font-weight:800;letter-spacing:.06em;padding:2px 6px;border-radius:6px;background:#3b1220;color:#fca5a5;border:1px solid #7f1d1d}
+.me{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:18px 20px;border-radius:var(--r);border:1px solid var(--line);
+  background:linear-gradient(120deg,color-mix(in srgb,var(--tc) 30%,var(--panel)),var(--panel) 60%)}
+.me h4{margin:0;font-size:20px}
+.me .nums{display:flex;gap:22px;margin-left:auto;flex-wrap:wrap;align-items:center}
+.me .nums b{display:block;font-size:20px}
+.me .nums span{color:var(--mut);font-size:11px;text-transform:uppercase;letter-spacing:.08em}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:860px){.grid2{grid-template-columns:1fr}}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:18px}
+.box h4{margin:0 0 12px;font-size:16px;text-transform:uppercase;letter-spacing:.06em}
+.offer{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 0;border-top:1px solid var(--line)}
+.offer:first-of-type{border-top:0}
+.offer .who{flex:1;min-width:200px}
+.offer .amt{font-weight:900;color:var(--gold);font-size:18px}
+.offer .sub{color:var(--mut);font-size:12px}
+.form{display:grid;gap:10px}
+.form label{display:grid;gap:4px;font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.06em}
+.form select,.form input{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;text-transform:none;letter-spacing:0;font-size:15px;color:var(--txt)}
+button.btn{border:0;cursor:pointer}
+button.btn.no{background:#3b1220;color:#fecaca;border:1px solid #7f1d1d}
+button.btn:disabled{opacity:.5;cursor:default}
+.news{display:grid;gap:14px}
+.story{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.story .top{display:flex;align-items:center;gap:14px;padding:16px 18px;
+  background:linear-gradient(120deg,color-mix(in srgb,var(--tc) 30%,var(--panel)),var(--panel) 70%)}
+.story .top .ava{position:relative;overflow:hidden;width:64px;height:64px;border-radius:12px;flex:none;display:grid;place-items:center;background:#0d1320;border:2px solid color-mix(in srgb,var(--tc) 70%,transparent)}
+.story .top .ava img{position:absolute;left:50%;top:50%;max-width:none;height:auto}
+.story .top .ava svg{width:56%;height:56%;opacity:.35;margin-top:14%}
+.story h5{margin:0;font-size:18px}
+.story .route{display:flex;align-items:center;gap:8px;color:var(--mut);font-size:13px;margin-top:4px;flex-wrap:wrap}
+.story .fee{margin-left:auto;text-align:right}
+.story .fee b{display:block;font-size:24px;color:var(--gold);font-weight:900}
+.story .fee span{color:var(--mut);font-size:11px;text-transform:uppercase;letter-spacing:.08em}
+.post{display:flex;gap:10px;padding:12px 18px;border-top:1px solid var(--line)}
+.post .av{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:13px;color:#fff}
+.post b{font-size:14px}
+.post .h{color:var(--mut);font-size:12px;margin-left:4px}
+.post p{margin:2px 0 0}
+.post .lk{color:var(--mut);font-size:12px;margin-top:4px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:60;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:12px 18px;box-shadow:0 10px 30px rgba(0,0,0,.5);max-width:90vw}
+.toast.bad{border-color:#7f1d1d;background:#3b1220;color:#fecaca}
+.links input{width:100%;background:var(--bg2);border:1px solid var(--line);border-radius:8px;padding:6px 8px;color:var(--mut);font-size:12px}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <a class="logo" href="#/"><img class="mark" src="logos/iff.webp" alt="IFF"><span>International Football Federation<small>Strikers Club</small></span></a>
+  <nav id="nav">
+    <a href="#/" data-r="home">Home</a>
+    <a href="#/draft" data-r="draft">Draft League</a>
+    <a href="#/master" data-r="master">Master League</a>
+    <a href="#/excellence" data-r="excellence">Excellence League</a>
+    <a href="#/friday" data-r="friday">Friday Cup</a>
+    <a href="#/clubs" data-r="clubs">Clubs</a>
+    <a href="#/players" data-r="players">Players</a>
+    <a href="#/transfers" data-r="transfers">Transfers</a>
+  </nav>
+</div></header>
+
+<main id="app"><div class="wrap"><p class="empty">Loading…</p></div></main>
+
+<div class="modal" id="modal"><div class="mbox" id="mbox"></div></div>
+
+<footer><div class="wrap">
+  Data: draft results from <a href="https://dawn-recipe-fbb7.a1nekunh.workers.dev/" target="_blank" rel="noopener">our draft site</a>,
+  player stats — IFF tournaments only, from <a href="https://thestrikershub.com/federations/international-football-federation" target="_blank" rel="noopener">Strikers Hub</a>
+  <span id="hubdate"></span>. Club crests: Wikipedia.
+  <span id="upd"></span>
+</div></footer>
+
+<script>
+'use strict';
+// Источник драфта — та же база Supabase, что и у сайта аукциона (только чтение, публичный ключ).
+const SUPABASE_URL = 'https://szjxxnzlgkoevsddbsad.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_lFpz9S1_Faf9v3aMG8gGMA_Zrm6A-yi';
+const HUB = 'https://thestrikershub.com';
+const HUB_FED = HUB + '/federations/international-football-federation';
+
+// Клубы в порядке с главной. key — начало названия команды в базе драфта, logo — файл в logos/, tc — цвет карточек.
+const CLUBS = [
+  {id:'barcelona', key:'Barcelona', name:'Barcelona',           c1:'#a50044', c2:'#004d98', tc:'#a50044'},
+  {id:'real',      key:'Real',      name:'Real Madrid',         c1:'#febe10', c2:'#00529f', tc:'#febe10'},
+  {id:'inter',     key:'Inter',     name:'Inter',               c1:'#0068a8', c2:'#111111', tc:'#0068a8'},
+  {id:'ajax',      key:'Ajax',      name:'Ajax',                c1:'#d2122e', c2:'#f4f4f4', tc:'#d2122e'},
+  {id:'bayern',    key:'Bayern',    name:'Bayern',              c1:'#dc052d', c2:'#0066b2', tc:'#dc052d'},
+  {id:'mancity',   key:'Man City',  name:'Manchester City',     c1:'#6cabdd', c2:'#1c2c5b', tc:'#6cabdd'},
+  {id:'psg',       key:'PSG',       name:'Paris Saint-Germain', c1:'#004170', c2:'#da291c', tc:'#1d5fa8'},
+  {id:'napoli',    key:'Napoli',    name:'Napoli',              c1:'#12a0d7', c2:'#0b3d91', tc:'#12a0d7'},
+];
+// Группы позиций для фильтра
+// Как показывать игрока, если в базе драфта ник записан иначе (ключ — ник из базы в нижнем регистре)
+const RENAME = {'kevinfo': 'Kevinko'};
+const POS = {GK:['GK'], DEF:['CB','LB','RB'], MID:['CM','LM','RM','CDM','CAM'], ATT:['LW','RW','ST','CF']};
+
+let S = null;        // состояние: clubs, players
+let hub = {};        // статистика Strikers Hub по имени (нижний регистр)
+let faces = {};      // фото игроков по имени (нижний регистр)
+let filt = {q:'', pos:'', club:'', sort:'price'};
+let lastSig = '';
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const m = v => (v == null ? '—' : (Math.round(v * 10) / 10).toFixed(1).replace(/\.0$/, '') + 'M');
+const num = v => (v == null || v === '' ? '—' : esc(v));
+const logo = (c, cls = 'crest') => `<img class="${cls}" src="logos/${c.id}.svg" alt="${esc(c.name)}" loading="lazy">`;
+
+// Вызов функции базы. Ошибки сервера (правила трансферов) приходят текстом в message.
+async function rpc(fn, args) {
+  const r = await fetch(SUPABASE_URL + '/rest/v1/rpc/' + fn, {
+    method: 'POST',
+    headers: {apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY, 'Content-Type': 'application/json'},
+    body: JSON.stringify(args || {})
+  });
+  const j = await r.json().catch(() => null);
+  if (!r.ok) throw new Error((j && j.message) || 'Database answered ' + r.status);
+  return j;
+}
+const loadDraft = () => rpc('state');
+
+// Вход по ссылке: #cap=код (капитан, тот же код, что на сайте аукциона), #player=код (свободный агент), #admin=код (ведущий).
+// Код уходит из адресной строки в sessionStorage этой вкладки — не утечёт со скриншотом.
+let CODE = sessionStorage.getItem('iff_code') || '';
+let ME = null;       // {role:'captain', team_id} | {role:'player', player_id} | {role:'host'}
+{
+  const mm = location.hash.match(/^#(?:cap|admin|player)=([0-9a-f]{32})$/i);
+  if (mm) {
+    CODE = mm[1].toLowerCase();
+    sessionStorage.setItem('iff_code', CODE);
+    history.replaceState(null, '', location.pathname + location.search + '#/transfers');
+  }
+}
+async function whoami() {
+  if (!CODE || ME) return;
+  try {
+    ME = await rpc('tr_whoami', {c: CODE});
+    if (!ME) { logout(); toast('This link is not valid any more', true); }
+  } catch (e) { /* база ещё без трансферов */ }
+}
+function logout() { CODE = ''; ME = null; sessionStorage.removeItem('iff_code'); }
+let toastT = 0;
+function toast(msg, bad) {
+  let t = document.querySelector('.toast');
+  if (!t) { t = document.createElement('div'); document.body.append(t); }
+  t.className = 'toast' + (bad ? ' bad' : '');
+  t.textContent = msg;
+  clearTimeout(toastT); toastT = setTimeout(() => t.remove(), 4500);
+}
+async function loadHub() {
+  try {
+    const r = await fetch('hub.json', {cache: 'no-cache'});
+    if (!r.ok) return;
+    const j = await r.json();
+    hub = {};
+    for (const [k, v] of Object.entries(j.players || {})) hub[k.toLowerCase()] = v;
+    if (j.updated) $('hubdate').textContent = '(snapshot ' + j.updated + ')';
+  } catch (e) { /* без hub.json карточки просто без статистики */ }
+}
+async function loadFaces() {
+  try {
+    const r = await fetch('faces.json', {cache: 'no-cache'});
+    if (!r.ok) return;
+    const j = await r.json();
+    faces = {};
+    for (const [k, v] of Object.entries(j.faces || {})) faces[k.toLowerCase()] = v;
+  } catch (e) { /* без faces.json — силуэты */ }
+}
+
+// Турнир Draft League на Хабе: формат, расписание, результаты, официальные составы (league.json)
+let L = null;
+let roster = {};     // ник на Хабе (нижний регистр) → {num, pos, club}
+async function loadLeague() {
+  try {
+    const r = await fetch('league.json', {cache: 'no-cache'});
+    if (!r.ok) return;
+    L = await r.json();
+    roster = {};
+    for (const [club, t] of Object.entries(L.rosters || {}))
+      for (const [name, num, pos] of t.players || []) roster[String(name).toLowerCase()] = {num, pos, club};
+  } catch (e) { /* без league.json — без расписания */ }
+}
+
+// Master League (IFF Division A, регулярный сезон). master.json — сезон 1 и список сезонов (seasons);
+// у следующих сезонов свой файл (file), пока soon: true — показываем заглушку «Coming soon».
+// Такая же страница у Excellence League (второй дивизион): excellence.json — Group A и список групп, Group B — excellence-b.json.
+// Плашка вкладок (seasons) — сезоны у Master League, группы у Excellence League.
+const COMPS = {
+  master: {file: 'master.json', name: 'Master League', last: true, seasons: [], ms: {}},
+  excellence: {file: 'excellence.json', name: 'Excellence League', last: false, seasons: [], ms: {}},
+};
+let MC = 'master';     // соревнование, которое сейчас показываем
+let M = null;          // сезон / группа, которые сейчас показываем
+let MS = {};           // id вкладки → данные (текущего соревнования)
+let SEASONS = [];      // [{id, name, file, soon, note}]
+function useComp(c) { MC = c; SEASONS = COMPS[c].seasons; MS = COMPS[c].ms; }
+async function loadComp(c) {
+  const C = COMPS[c];
+  try {
+    const r = await fetch(C.file, {cache: 'no-cache'});
+    if (!r.ok) return;
+    const j = await r.json();
+    const seasons = j.seasons?.length ? j.seasons : [{id: 's1', name: 'Season 1'}];
+    const ms = {[seasons[0].id]: parseMaster(j, seasons[0].id)};
+    await Promise.all(seasons.slice(1).filter(s => s.file && !s.soon && /^[\w.-]+\.json$/.test(s.file)).map(async s => {
+      try { const q = await fetch(s.file, {cache: 'no-cache'}); if (q.ok) ms[s.id] = parseMaster(await q.json(), s.id); } catch (e) { /* вкладка без файла — заглушка */ }
+    }));
+    C.seasons = seasons; C.ms = ms;
+  } catch (e) { /* без файла — без страницы соревнования */ }
+}
+async function loadMaster() {
+  await Promise.all(Object.keys(COMPS).map(loadComp));
+  useComp(MC);
+  M = (M && MS[M.season]) || MS[defSeason()] || null;
+}
+// Friday Cup — еженедельный кубок на выбывание (friday.json): вместо сезонов — даты
+let FC = null;
+async function loadFriday() {
+  try { const r = await fetch('friday.json', {cache: 'no-cache'}); if (r.ok) FC = await r.json(); } catch (e) { /* без friday.json — без страницы кубка */ }
+}
+// Ближайший ещё не сыгранный кубок, иначе последний
+const fcNext = () => { const e = [...(FC?.editions || [])].sort((a, b) => new Date(a.start) - new Date(b.start));
+  return e.find(x => !x.winner && new Date(x.start).getTime() + 6 * 3600e3 > Date.now()) || e.at(-1); };
+// По умолчанию: у Master League — последний готовый сезон, у групп — первая
+const defSeason = () => (COMPS[MC].last ? [...SEASONS].reverse() : SEASONS).find(s => MS[s.id])?.id || SEASONS[0]?.id;
+const compDefault = c => { const C = COMPS[c]; return C.ms[(C.last ? [...C.seasons].reverse() : C.seasons).find(s => C.ms[s.id])?.id] || null; };
+function parseMaster(j, season) {
+    const T = {};
+    for (const t of j.teams || []) T[t.key] = t;
+    const matches = (j.matches || []).map(([r, id, at, home, away, hs, as, st]) => ({r, id, at, home, away, hs, as, tech: st === 0, df: st === 2}));
+    const rows = (j.players || []).map(([name, user, team, pos, apps, w, d, goals, assists, passes, def, saves, rating, num]) =>
+      ({name, user, team, pos, apps, w, d, goals, assists, passes, def, saves, rating, num}));
+    // Игрок мог сыграть за две команды — в статистике сезона складываем его строки
+    const P = {};
+    for (const x of rows) {
+      const k = (x.user || x.name).toLowerCase();
+      const p = P[k] || (P[k] = {k, name: x.name, user: x.user, pos: x.pos, teams: [], apps: 0, w: 0, d: 0, goals: 0, assists: 0, passes: 0, def: 0, saves: 0, rs: 0, top: 0});
+      p.teams.push(x.team);
+      for (const f of ['apps', 'w', 'd', 'goals', 'assists', 'passes', 'def', 'saves']) p[f] += x[f];
+      p.rs += x.rating * x.apps;
+      if (x.apps > p.top) { p.top = x.apps; p.pos = x.pos; p.name = x.name; }
+    }
+    for (const p of Object.values(P)) { p.rating = p.apps ? p.rs / p.apps : 0; p.ga = p.goals + p.assists; }
+    for (const x of rows) x.ga = x.goals + x.assists;
+    return {...j, season, T, matches, rows, P: Object.values(P)};
+}
+
+// Состояние драфта → клубы и игроки
+function build(st) {
+  const byTeam = {};
+  const clubs = CLUBS.map(c => {
+    const t = (st.teams || []).find(t => t.name.toLowerCase().startsWith(c.key.toLowerCase()));
+    const cap = t ? ((t.name.match(/\(([^)]*)\)/) || [])[1] || '') : '';
+    const club = {...c, team: t, captain: cap.trim(), players: []};
+    if (t) byTeam[t.id] = club;
+    return club;
+  });
+  const players = [];
+  const transfers = Array.isArray(st.transfers) ? st.transfers : null;   // null — база ещё без трансферов
+  const moved = new Set((transfers || []).filter(t => t.status === 'done').map(t => t.player_id));
+  for (const p of st.players || []) {
+    const club = p.status === 'sold' ? byTeam[p.team_id] : null;
+    const key = p.name.toLowerCase();
+    const pl = {id: 'p' + p.id, pid: p.id, key, name: RENAME[key] || p.name, price: club ? +(p.price ?? p.bid) : null, club, captain: false,
+      ban: p.ban_until && new Date(p.ban_until) > Date.now() ? p.ban_until : null, moved: moved.has(p.id)};
+    players.push(pl);
+    if (club) club.players.push(pl);
+  }
+  // Капитаны: в базе их цена хранится как взнос = половина цены (teams.fee)
+  for (const c of clubs) {
+    if (!c.team) continue;
+    const pl = {id: 'cap' + c.team.id, name: c.captain || c.name + ' captain', price: +c.team.fee * 2, club: c, captain: true};
+    players.push(pl);
+    c.players.unshift(pl);
+  }
+  for (const c of clubs) {
+    c.players.sort((a, b) => b.captain - a.captain || b.price - a.price);
+    c.value = c.players.reduce((s, p) => s + (p.price || 0), 0);
+    c.spent = c.team ? +c.team.spent : 0;
+    c.budget = +(st.cfg?.budget || 0);
+  }
+  // Драфт закончен, когда ни один игрок больше не в торгах
+  const done = (st.players || []).length > 0 && st.players.every(p => p.status === 'sold' || p.status === 'unsold');
+  return {clubs, players, cfg: st.cfg, done, transfers};
+}
+
+// Статистика и фото ищутся по нику из базы, потом по показываемому нику
+const look = (map, p) => map[p.key || ''] || map[p.name.toLowerCase()] || null;
+const H0 = p => look(hub, p);
+// Строка официального состава на Хабе: по нику из драфта, показываемому нику или нику на Хабе
+const R = p => { const h = H0(p) || {};
+  return roster[p.key || ''] || roster[p.name.toLowerCase()] || (h.hubName && roster[h.hubName.toLowerCase()]) || null; };
+// Статистика + позиция из состава на Хабе, если в hub.json её нет
+const H = p => { const h = H0(p), r = R(p);
+  return h && h.pos ? h : r && r.pos ? {...(h || {}), pos: r.pos} : h; };
+// Вратарь по позиции с Хаба: у вратарей показываем только сейвы
+const isGK = h => h && h.pos === 'GK';
+const SILHOUETTE = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="7" r="5"/><path d="M2 24c0-6 4.5-10 10-10s10 4 10 10z"/></svg>';
+// Фото игрока из faces.json; нет фото — пустой силуэт
+function face(p) {
+  const f = look(faces, p);
+  if (!f || !/^faces\/[\w.-]+$/.test(f.src)) return SILHOUETTE;
+  const w = +f.w || 0.4, x = +f.x || 0.5, y = +f.y || 0.2;
+  return `<img src="${esc(f.src)}" alt="" loading="lazy" style="width:${(100 / w).toFixed(1)}%;transform:translate(${(-x * 100).toFixed(1)}%,${(-y * 100).toFixed(1)}%)">`;
+}
+const cvars = c => c ? `--c1:${c.c1};--c2:${c.c2};--tc:${c.tc}` : '--c1:#334155;--c2:#1e293b;--tc:#64748b';
+
+function card(p, big) {
+  const h = H(p) || {};
+  return `<div class="card ${p.captain ? 'cap' : ''}" style="${cvars(p.club)}" ${big ? '' : `data-p="${esc(p.id)}"`}>
+    <div class="row1"><div class="ovr"><b>${esc(h.pos || '—')}</b><span>POSITION</span></div>
+      <div style="text-align:right">${p.captain ? '<span class="capb">CAPTAIN</span>' : p.club ? logo(p.club, '') : ''}</div></div>
+    <div class="ava">${face(p)}</div>
+    <div class="nm" title="${esc(p.name)}">${esc(p.name)}</div>
+    <div class="cl">${p.club ? `${p.captain ? logo(p.club, 'ico') : ''}${esc(p.club.name)}` : '<span class="badge">Free agent</span>'}${p.ban ? ' <span class="ban" title="Transfer ban until ' + esc(when(p.ban)) + '">BAN</span>' : ''}</div>
+    <div class="mini">${isGK(h)
+      ? `<div style="grid-column:1/-1"><b>${num(h.gk)}</b><span>SAVES</span></div>`
+      : `<div><b>${num(h.goals)}</b><span>GOALS</span></div>
+      <div><b>${num(h.assists)}</b><span>AST</span></div>
+      <div><b>${num(h.matches)}</b><span>APPS</span></div>`}
+    </div>
+    <div class="price"><b>${p.price != null ? m(p.price) : '—'}</b><span>${p.captain ? 'captain value' : p.moved ? 'transfer fee' : p.club ? 'draft price' : 'unsold'}</span></div>
+  </div>`;
+}
+
+function clubCard(c) {
+  const pct = c.budget ? Math.min(100, c.spent / c.budget * 100) : 0;
+  return `<a class="club" href="#/club/${c.id}" style="${cvars(c)}">
+    <div class="top">${logo(c)}
+      <div><h4>${esc(c.name)}</h4><div class="cap">Captain: ${esc(c.captain || '—')}</div></div></div>
+    <div class="nums">
+      <div><b>${m(c.value)}</b><span>Squad value</span></div>
+      <div><b>${c.players.length}</b><span>Players</span></div>
+      <div><b>${m(c.spent)}</b><span>Spent</span></div>
+    </div>
+    <div class="bar" title="Budget used: ${m(c.spent)} of ${m(c.budget)}"><i style="width:${pct}%"></i></div>
+  </a>`;
+}
+
+// ---- страницы ----
+// Главная — сама федерация; Draft League — отдельная страница
+function home() {
+  return `<div class="hero"><div class="wrap fed">
+      <img src="logos/iff.webp" alt="International Football Federation crest">
+      <div>
+        <div class="kick">Strikers Club</div>
+        <h1>International Football Federation</h1>
+        <p>Official Strikers Club federation. Leagues, cups and the Draft League — eight clubs built by their captains in a live player auction.</p>
+      </div>
+    </div></div>
+    <div class="wrap">${homeBody()}</div>`;
+}
+
+// ---- турнир: расписание, результаты, таблица ----
+const CB = id => S.clubs.find(c => c.id === id) || {id, name: id, c1: '#334155', c2: '#1e293b', tc: '#64748b'};
+const played = mt => mt.hs != null && mt.as != null;
+// Время матчей — в часовом поясе того, кто смотрит (Киев, Москва, Лондон…); в данных время с поясом (+02:00)
+const TZ = (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) { return ''; } })();
+const TZOFF = (() => { const m = -new Date().getTimezoneOffset(), a = Math.abs(m);
+  return 'UTC' + (m >= 0 ? '+' : '−') + Math.floor(a / 60) + (a % 60 ? ':' + String(a % 60).padStart(2, '0') : ''); })();
+const TZL = 'Your time' + (TZ ? ' · ' + TZ.split('/').pop().replace(/_/g, ' ').replace(/^Kiev$/, 'Kyiv') : '') + ' (' + TZOFF + ')';
+const localDay = t => new Date(t).toLocaleDateString('en-GB', {weekday: 'short', day: 'numeric', month: 'short'});
+const localTime = t => new Date(t).toLocaleTimeString('en-GB', {hour: '2-digit', minute: '2-digit'});
+const matchUrl = mt => HUB + '/match/' + encodeURIComponent(mt.id);
+function table() {
+  const row = {};
+  for (const c of S.clubs) row[c.id] = {c, p: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0, pts: 0, form: []};
+  for (const mt of (L?.matches || []).filter(played).sort((a, b) => new Date(a.at) - new Date(b.at))) {
+    const h = row[mt.home], a = row[mt.away];
+    if (!h || !a) continue;
+    const hs = +mt.hs, as = +mt.as;
+    h.p++; a.p++; h.gf += hs; h.ga += as; a.gf += as; a.ga += hs;
+    if (hs > as) { h.w++; a.l++; h.pts += 3; h.form.push('W'); a.form.push('L'); }
+    else if (hs < as) { a.w++; h.l++; a.pts += 3; h.form.push('L'); a.form.push('W'); }
+    else { h.d++; a.d++; h.pts++; a.pts++; h.form.push('D'); a.form.push('D'); }
+  }
+  return Object.values(row).sort((x, y) => y.pts - x.pts || (y.gf - y.ga) - (x.gf - x.ga) || y.gf - x.gf || x.c.name.localeCompare(y.c.name));
+}
+function tableHtml() {
+  const fc = {W: '#16a34a', D: '#64748b', L: '#dc2626'};
+  return `<div class="tw"><table class="lt"><thead><tr><th>#</th><th>Club</th><th class="r">P</th><th class="r">W</th><th class="r">D</th><th class="r">L</th><th class="r">GD</th><th class="r">Pts</th><th class="hide-s">Form</th></tr></thead><tbody>
+    ${table().map((t, i) => `<tr class="click" data-href="#/club/${t.c.id}"><td>${i + 1}</td><td><span style="display:inline-flex;gap:8px;align-items:center">${logo(t.c, 'ico')}<b>${esc(t.c.name)}</b></span></td>
+      <td class="r">${t.p}</td><td class="r">${t.w}</td><td class="r">${t.d}</td><td class="r">${t.l}</td><td class="r">${t.gf - t.ga > 0 ? '+' : ''}${t.gf - t.ga}</td><td class="r"><b>${t.pts}</b></td>
+      <td class="hide-s">${t.form.slice(-5).map(f => `<i class="fm" style="background:${fc[f]}">${f}</i>`).join('') || '<span class="muted">—</span>'}</td></tr>`).join('')}
+    </tbody></table></div>`;
+}
+// Одна строка матча: дома — слева, в гостях — справа, посередине счёт или время
+function fixture(mt, showDay) {
+  const h = CB(mt.home), a = CB(mt.away), done = played(mt);
+  const win = done ? (+mt.hs > +mt.as ? 'h' : +mt.hs < +mt.as ? 'a' : '') : '';
+  return `<a class="fx ${done ? 'done' : ''}" href="${esc(matchUrl(mt))}" target="_blank" rel="noopener" title="Open on Strikers Hub">
+    <span class="tm h ${win === 'h' ? 'w' : ''}">${esc(h.name)}${logo(h, 'ico')}</span>
+    <span class="sc">${done ? `${esc(mt.hs)} : ${esc(mt.as)}` : `<small>${showDay ? esc(localDay(mt.at)) + ' · ' : ''}</small>${esc(localTime(mt.at))}`}</span>
+    <span class="tm a ${win === 'a' ? 'w' : ''}">${logo(a, 'ico')}${esc(a.name)}</span></a>`;
+}
+function scheduleHtml(filter) {
+  const ms = (L?.matches || []).filter(filter || (() => true));
+  const rounds = [...new Set(ms.map(m => m.r))].sort((a, b) => a - b);
+  const next = (L?.matches || []).find(m => !played(m))?.r;
+  return `<div class="rounds">${rounds.map(r => { const list = ms.filter(m => m.r === r);
+    return `<div class="round ${r === next ? 'now' : ''}"><div class="rh"><b>Round ${r}</b><span>${esc(localDay(list[0].at))} · ${esc(localTime(list[0].at))}</span>${r === next ? '<span class="tag">Next</span>' : ''}</div>
+      ${list.map(m => fixture(m)).join('')}</div>`; }).join('')}</div>`;
+}
+function resultsHtml(filter) {
+  const ms = (L?.matches || []).filter(played).filter(filter || (() => true)).sort((a, b) => new Date(b.at) - new Date(a.at) || b.r - a.r);
+  if (!ms.length) { const first = (L?.matches || []).filter(filter || (() => true)).find(m => !played(m));
+    return `<div class="soon" style="padding:22px">No results yet.${first ? ` First match: ${esc(localDay(first.at))}, ${esc(localTime(first.at))} ${esc(TZL)}.` : ''}</div>`; }
+  return ms.map(m => `<div class="rrow"><span class="muted">R${m.r} · ${esc(localDay(m.at))}</span>${fixture(m)}</div>`).join('');
+}
+function formatHtml() {
+  const t = L.tournament;
+  return `<div class="fmt">
+    <div><div class="muted" style="font-size:12px;text-transform:uppercase;letter-spacing:.08em">Format</div><b>${esc(t.format)}</b>
+      <div class="muted">${esc(t.points)}</div></div>
+    <div class="chips">${(t.settings || []).map(s => `<span class="badge">${esc(s)}</span>`).join('')}<span class="badge">Prize: ${esc(t.prize)}</span></div>
+    <div class="muted">Organised by IFF staff: ${(t.staff || []).map(esc).join(', ')} ·
+      <a href="${esc(HUB + '/tournaments/' + encodeURIComponent(t.id))}" target="_blank" rel="noopener" style="color:var(--gold)">Tournament on Strikers Hub ↗</a></div></div>`;
+}
+
+function draftPage() {
+  const sold = S.players.filter(p => p.club && !p.captain);
+  const total = sold.reduce((s, p) => s + p.price, 0);
+  const top = [...sold].sort((a, b) => b.price - a.price).slice(0, 6);
+  const rows = [...S.clubs].sort((a, b) => b.value - a.value);
+  const free = S.players.filter(p => !p.club).length;
+  return `<div class="hero"><div class="wrap">
+      <div class="kick">International Football Federation</div>
+      <h1 class="gold">Draft League</h1>
+      <p>Eight captains, a budget of ${m(S.cfg?.budget)} each and one auction day. Every squad and every price from the draft.</p>
+      <div class="crow">${S.clubs.map(c => `<a href="#/club/${c.id}" title="${esc(c.name)}">${logo(c, '')}</a>`).join('')}</div>
+      <div class="stats">
+        <div class="stat"><b>${S.clubs.length}</b><span>Clubs</span></div>
+        <div class="stat"><b>${sold.length + S.clubs.length}</b><span>Players signed incl. captains</span></div>
+        <div class="stat"><b>${m(total)}</b><span>Spent in the draft</span></div>
+        <div class="stat"><b>${top[0] ? esc(top[0].name) : '—'}</b><span>Record signing · ${top[0] ? m(top[0].price) : '—'}</span></div>
+        <div class="stat"><b>${free}</b><span>Free agents</span></div>
+      </div>
+    </div></div>
+    <div class="wrap">
+      ${L ? `<section>${formatHtml()}</section>
+      <section class="grid2" style="align-items:start">
+        <div><div class="sh"><h3>Table</h3><span class="muted">${(L.matches || []).filter(played).length} / ${(L.matches || []).length} played</span></div>${tableHtml()}</div>
+        <div><div class="sh"><h3>Results</h3></div><div class="box res">${resultsHtml()}</div></div>
+      </section>
+      <section><div class="sh"><h3>Schedule</h3><span class="muted">${esc(TZL)} · click a match to open it on Strikers Hub</span></div>${scheduleHtml()}</section>` : ''}
+      <section><div class="sh"><h3>Squad values</h3><a href="#/clubs">Clubs →</a></div>
+      <div class="tw"><table><thead><tr><th>#</th><th>Club</th><th>Captain</th><th class="r">Players</th><th class="r">Spent</th><th class="r">Left</th><th class="r">Squad value</th></tr></thead><tbody>
+      ${rows.map((c, i) => `<tr class="click" data-href="#/club/${c.id}"><td>${i + 1}</td>
+        <td><span style="display:inline-flex;gap:10px;align-items:center">${logo(c, 'ico')}<b>${esc(c.name)}</b></span></td>
+        <td>${esc(c.captain)}</td><td class="r">${c.players.length}</td><td class="r">${m(c.spent)}</td>
+        <td class="r">${m(c.budget - c.spent)}</td><td class="r"><b>${m(c.value)}</b></td></tr>`).join('')}
+      </tbody></table></div></section>
+      <section><div class="sh"><h3>Top signings</h3><a href="#/players">All players →</a></div>
+        <div class="cards">${top.map(p => card(p)).join('')}</div></section>
+    </div>`;
+}
+
+function clubsPage() {
+  return `<div class="wrap"><section>
+    <div class="sh"><h3>Draft League clubs</h3><span class="muted">Budget ${m(S.cfg?.budget)} per captain</span></div>
+    <div class="clubs">${S.clubs.map(clubCard).join('')}</div></section></div>`;
+}
+
+function clubPage(id) {
+  const c = S.clubs.find(c => c.id === id);
+  if (!c) return `<div class="wrap"><p class="empty">No such club. <a href="#/clubs">All clubs</a></p></div>`;
+  return `<div class="wrap"><section>
+    <div class="chead" style="${cvars(c)}">${logo(c, 'crest lg')}
+      <div><div class="muted">Draft League club</div><h1>${esc(c.name)}</h1><div class="muted">Captain: <b style="color:var(--txt)">${esc(c.captain)}</b></div></div>
+      <div class="nums"><div><b>${m(c.value)}</b><span>Squad value</span></div><div><b>${m(c.spent)}</b><span>Spent</span></div>
+      <div><b>${m(c.budget - c.spent)}</b><span>Left</span></div><div><b>${c.players.length}</b><span>Players</span></div></div>
+    </div></section>
+    <section><div class="sh"><h3>Squad</h3></div><div class="cards">${c.players.map(p => card(p)).join('')}</div></section>
+    <section><div class="sh"><h3>Prices</h3></div><div class="tw"><table><thead><tr><th>Player</th><th>Pos</th><th class="r">Games</th><th class="r">Goals</th><th class="r">Assists</th><th class="r">Saves</th><th class="r">Price</th></tr></thead><tbody>
+    ${c.players.map(p => { const h = H(p) || {}; const gk = isGK(h), e = '<td class="r"></td>';
+      return `<tr class="click" data-p="${esc(p.id)}"><td><b>${esc(p.name)}</b>${p.captain ? ' <span class="capb">C</span>' : ''}</td>
+      <td>${num(h.pos)}</td>${gk ? e + e + e + `<td class="r">${num(h.gk)}</td>`
+        : `<td class="r">${num(h.matches)}</td><td class="r">${num(h.goals)}</td><td class="r">${num(h.assists)}</td>` + e}<td class="r"><b>${m(p.price)}</b></td></tr>`; }).join('')}
+    <tr><td colspan="6"><b>Total</b></td><td class="r"><b>${m(c.value)}</b></td></tr>
+    </tbody></table></div></section>
+    ${L ? `<section class="grid2" style="align-items:start">
+      <div><div class="sh"><h3>Fixtures</h3><span class="muted">${esc(TZL)}</span></div>${scheduleHtml(mt => (mt.home === c.id || mt.away === c.id) && !played(mt))
+        .replace('<div class="rounds">', '<div class="rounds one">') || ''}</div>
+      <div><div class="sh"><h3>Results</h3></div><div class="box res">${resultsHtml(mt => mt.home === c.id || mt.away === c.id)}</div></div>
+    </section>
+    ${L.rosters?.[c.id] ? `<section><div class="sh"><h3>Official squad on Strikers Hub</h3>
+      <a href="${esc(HUB + '/teams/' + encodeURIComponent(L.rosters[c.id].team))}" target="_blank" rel="noopener">Team page ↗</a></div>
+      <div class="tw"><table><thead><tr><th class="r" style="width:60px">#</th><th>Player</th><th>Pos</th></tr></thead><tbody>
+      ${L.rosters[c.id].players.map(([n, num, pos]) => `<tr><td class="r"><b>${num != null ? esc(num) : '—'}</b></td><td>${esc(n)}</td><td>${esc(pos || '—')}</td></tr>`).join('')}
+      </tbody></table></div></section>` : ''}` : ''}</div>`;
+}
+
+// ---- Master League ----
+const MT = k => M.T[k] || {key: k, name: k, color: '#334155'};
+const mhref = k => `#/${MC}/${esc(M.season)}/${esc(k)}`;
+// Плашка переключения сезонов: готовые — ссылки, будущие — «Soon»
+function seasonBar(cur) {
+  return `<div class="seasons" role="tablist">${SEASONS.map(s => { const st = MS[s.id]?.tournament?.status;
+    return `<a href="#/${MC}/${esc(s.id)}" role="tab" class="${s.id === cur ? 'on' : ''} ${MS[s.id] ? '' : 'soon'}" aria-selected="${s.id === cur}">
+      <b>${esc(s.id.toUpperCase())}</b><span>${esc(s.name)}<small>${MS[s.id] ? esc(st || '') : 'Coming soon'}</small></span></a>`; }).join('')}</div>`;
+}
+function masterSoonPage(s) {
+  const prev = MS[defSeason()];
+  return `<div class="hero"><div class="wrap">
+      <div class="kick">International Football Federation · Division A</div>
+      <h1 class="gold">${esc(COMPS[MC].name)}</h1>
+      <p>${esc(s.name)} · coming soon.</p>
+      ${seasonBar(s.id)}
+    </div></div>
+    <div class="wrap"><section><div class="soon" style="padding:46px 20px">
+      <div style="font-size:42px">⏳</div>
+      <h3 style="margin:8px 0;font-size:24px;text-transform:uppercase;color:var(--txt)">${esc(s.name)} is coming soon</h3>
+      <p style="max-width:560px;margin:0 auto 18px">${esc(s.note || 'Teams, schedule and stats will appear here as soon as the season starts.')}</p>
+      ${prev ? `<a class="btn" href="#/${MC}/${esc(prev.season)}">See ${esc(SEASONS.find(x => x.id === prev.season)?.name || 'last season')} →</a>` : ''}
+    </div></section></div>`;
+}
+const initials = s => { const w = s.replace(/\b(FC|United)\b/g, '').match(/[A-Za-z0-9]+/g) || [s];
+  return (w.length > 1 ? w[0][0] + w[1][0] : w[0].slice(0, 2)).toUpperCase(); };
+// Герб с Хаба (logos/ml-*.webp); нет герба — цветной значок с инициалами
+const mlogo = (t, cls) => t.logo && /^logos\/[\w.-]+$/.test(t.logo)
+  ? `<img class="mlg im ${cls || ''}" src="${esc(t.logo)}" alt="${esc(t.name)}" title="${esc(t.name)}">`
+  : `<span class="mlg ${cls || ''}" style="background:${esc(t.color)}" title="${esc(t.name)}">${esc(initials(t.name))}</span>`;
+// Игрок Master League → карточка из драфта (по нику в драфте, показываемому нику или нику на Хабе)
+function draftMap() {
+  const d = {};
+  for (const p of S.players) { const h = H0(p) || {};
+    for (const k of [p.key, p.name.toLowerCase(), (h.hubName || '').toLowerCase()]) if (k && !d[k]) d[k] = p; }
+  return d;
+}
+const linkOf = (d, x) => d[x.name.toLowerCase()] || (x.user && d[x.user.toLowerCase()]) || null;
+const pava = (x, dp) => `<span class="pa">${face(dp || {key: x.name.toLowerCase(), name: x.user || x.name})}</span>`;
+const rt = v => (+v).toFixed(2);
+const mf = {key: '', team: '', sort: 'goals', dir: -1};
+const MCOLS = [['name', 'Player'], ['pos', 'Pos'], ['apps', 'Apps'], ['w', 'W'], ['goals', 'G'], ['assists', 'A'], ['ga', 'G+A'], ['passes', 'Pas'], ['def', 'Def'], ['saves', 'Sav'], ['rating', 'Rtg']];
+
+function mfix(mt) {
+  const h = MT(mt.home), a = MT(mt.away), win = mt.hs > mt.as ? 'h' : mt.hs < mt.as ? 'a' : '';
+  return `<a class="fx done" href="${esc(matchUrl(mt))}" target="_blank" rel="noopener" title="${mt.df ? 'Both teams forfeited' : mt.tech ? 'Technical result (no game played)' : 'Open on Strikers Hub'}">
+    <span class="tm h ${win === 'h' ? 'w' : ''}">${esc(h.name)}${mlogo(h)}</span>
+    <span class="sc ${mt.tech || mt.df ? 'tech' : ''}">${mt.df ? 'DF : DF<small>both forfeited</small>' : `${esc(mt.hs)} : ${esc(mt.as)}${mt.tech ? '<small>tech.</small>' : ''}`}</span>
+    <span class="tm a ${win === 'a' ? 'w' : ''}">${mlogo(a)}${esc(a.name)}</span></a>`;
+}
+function mroundsHtml() {
+  const ms = M.matches;
+  const rounds = [...new Set(ms.map(m => m.r))].sort((a, b) => a - b);
+  return `<div class="rounds">${rounds.map(r => { const list = ms.filter(m => m.r === r).sort((a, b) => new Date(a.at) - new Date(b.at));
+    return `<div class="round"><div class="rh"><b>Round ${r}</b><span>${esc(localDay(list[0].at))}${list.length > 1 && localDay(list.at(-1).at) !== localDay(list[0].at) ? ' – ' + esc(localDay(list.at(-1).at)) : ''}</span></div>
+      ${list.map(m => `<div class="rrow"><span class="muted">${esc(localDay(m.at))} · ${esc(localTime(m.at))}</span>${mfix(m)}</div>`).join('')}</div>`; }).join('')}</div>`;
+}
+function mtableHtml(hl) {
+  const fc = {W: '#16a34a', D: '#64748b', L: '#dc2626'};
+  const zone = n => (M.tournament.zones || []).find(z => n >= z[0] && n <= z[1]);
+  return `<div class="tw"><table class="lt"><thead><tr><th>#</th><th>Team</th><th class="r">P</th><th class="r">W</th><th class="r">D</th><th class="r">L</th><th class="r hide-s">GF</th><th class="r hide-s">GA</th><th class="r">GD</th><th class="r">Pts</th><th class="hide-s">Form</th></tr></thead><tbody>
+    ${M.table.map(([k, p, w, d, l, gf, ga, pts, form], i) => { const t = MT(k), z = zone(i + 1);
+      return `<tr class="click zn ${hl === k ? 'hl' : ''}" data-href="${mhref(k)}" style="--z:${z ? z[3] : 'transparent'}" title="${z ? esc(z[2]) : ''}">
+      <td>${i + 1}</td><td><span style="display:inline-flex;gap:8px;align-items:center">${mlogo(t)}<b>${esc(t.name)}</b>${k === M.tournament.champion ? ' 🏆' : ''}${t.disbanded ? ' <span class="badge">disbanded</span>' : ''}</span></td>
+      <td class="r">${p}</td><td class="r">${w}</td><td class="r">${d}</td><td class="r">${l}</td><td class="r hide-s">${gf}</td><td class="r hide-s">${ga}</td>
+      <td class="r">${gf - ga > 0 ? '+' : ''}${gf - ga}</td><td class="r"><b>${pts}</b></td>
+      <td class="hide-s fo">${[...form].map(f => `<i class="fm" style="background:${fc[f]}">${f}</i>`).join('')}</td></tr>`; }).join('')}
+    </tbody></table></div>
+    <div class="zl">${(M.tournament.zones || []).map(z => `<span><i style="background:${esc(z[3])}"></i>${z[0] === z[1] ? z[0] : z[0] + '–' + z[1]} · ${esc(z[2])}</span>`).join('')}<span>🏆 ${esc(M.tournament.championLabel || 'Champion')} · tech. = technical result${M.matches.some(m => m.df) ? ' · DF = both teams forfeited' : ''}</span></div>`;
+}
+// Топ-5 по показателю; ничьи по значению показываем все одним номером
+function lbHtml(title, d, key, list, fmt) {
+  return `<div class="box"><h4>${esc(title)}</h4>${list.slice(0, 5).map((x, i) => { const dp = linkOf(d, x);
+    return `<div class="lb ${dp ? 'click' : ''}" ${dp ? `data-p="${esc(dp.id)}" title="Open Draft League card"` : ''}><span class="n">${list.findIndex(y => y[key] === x[key]) + 1}</span>${pava(x, dp)}
+      <span class="who"><b>${esc(x.name)}</b><small>${x.teams.map(k => esc(MT(k).name)).join(' · ')} · ${x.apps} apps</small></span><span class="v">${fmt ? fmt(x[key]) : x[key]}</span></div>`; }).join('')}</div>`;
+}
+function masterStatsRows() {
+  const d = draftMap();
+  let list = mf.team ? M.rows.filter(x => x.team === mf.team) : M.P;
+  const s = mf.sort, dir = mf.dir;
+  list = [...list].sort((a, b) => (typeof a[s] === 'string' ? a[s].localeCompare(b[s]) * -dir : (a[s] - b[s]) * dir) || b.goals - a.goals || b.apps - a.apps);
+  return list.map(x => { const dp = linkOf(d, x), gk = x.pos === 'GK';
+    const teams = x.teams || [x.team];
+    return `<tr ${dp ? `class="click" data-p="${esc(dp.id)}" title="Open Draft League card"` : ''}>
+      <td><span class="pn">${pava(x, dp)}<span><b>${esc(x.name)}</b>${dp ? ' <span class="badge">Draft</span>' : ''}<small>${teams.map(k => esc(MT(k).name)).join(' · ')}</small></span></span></td>
+      <td>${esc(x.pos)}</td>${['apps', 'w', 'goals', 'assists', 'ga', 'passes', 'def'].map(f => `<td class="r">${f === 'goals' || f === 'ga' ? `<b>${x[f]}</b>` : x[f]}</td>`).join('')}
+      <td class="r">${x.saves || (gk ? 0 : '')}</td><td class="r">${rt(x.rating)}</td></tr>`; }).join('');
+}
+function masterStatsTable() {
+  return `<div class="tools"><select id="mteam"><option value="">All teams</option>${M.teams.map(t => `<option value="${esc(t.key)}" ${mf.team === t.key ? 'selected' : ''}>${esc(t.name)}</option>`).join('')}</select>
+    <span class="muted">Click a column to sort · players with a <span class="badge">Draft</span> tag open their Draft League card</span></div>
+    <div class="tw"><table class="ms"><thead><tr>${MCOLS.map(([k, n]) => `<th data-s="${k}" class="${k === 'name' || k === 'pos' ? '' : 'r'} ${mf.sort === k ? 'on' : ''}">${n}${mf.sort === k ? (mf.dir < 0 ? ' ↓' : ' ↑') : ''}</th>`).join('')}</tr></thead>
+    <tbody id="mrows">${masterStatsRows()}</tbody></table></div>`;
+}
+function bindMaster() {
+  const box = $('mstats');
+  if (!box) return;
+  const draw = () => { box.innerHTML = masterStatsTable(); bind(); };
+  const bind = () => {
+    $('mteam').onchange = e => { mf.team = e.target.value; draw(); };
+    for (const th of box.querySelectorAll('th[data-s]')) th.onclick = () => {
+      const k = th.dataset.s;
+      if (mf.sort === k) mf.dir = -mf.dir; else { mf.sort = k; mf.dir = k === 'name' || k === 'pos' ? 1 : -1; }
+      draw();
+    };
+  };
+  bind();
+}
+
+function masterPage() {
+  if (!M) return `<div class="wrap"><p class="empty">No data for this competition yet.</p></div>`;
+  const t = M.tournament, d = draftMap(), champ = MT(t.champion);
+  const goals = M.matches.reduce((s, m) => s + m.hs + m.as, 0);
+  const by = (k, f = () => true) => M.P.filter(f).sort((a, b) => b[k] - a[k] || a.name.localeCompare(b.name, 'en', {sensitivity: 'base'}));
+  const lead = k => { const l = by(k); return l.filter(x => x[k] === l[0][k]); };
+  const names = l => l.map(x => esc(x.name)).join(', ');
+  const ts = lead('goals'), ta = lead('assists'), tg = lead('saves');
+  return `<div class="hero"><div class="wrap">
+      <div class="mhero">${t.logo && /^logos\/[\w.-]+$/.test(t.logo) ? `<img src="${esc(t.logo)}" alt="${esc(COMPS[MC].name)} logo">` : ''}<div>
+      <div class="kick">International Football Federation · ${esc(t.division)}</div>
+      <h1 class="gold">${esc(t.name)}</h1>
+      <p>${esc(t.about)} ${esc(SEASONS.find(s => s.id === M.season)?.name || 'Regular season')} · ${M.table.length} teams · ${esc(t.status.toLowerCase())}.</p></div></div>
+      ${seasonBar(M.season)}
+      <div class="champ">${mlogo(champ, 'md')}<div><div class="muted" style="font-size:12px;text-transform:uppercase;letter-spacing:.08em">${esc(t.championLabel || 'Champion')} 🏆</div><b>${esc(champ.name)}</b></div></div>
+      <div class="stats">
+        <div class="stat"><b>${M.matches.length}</b><span>Matches · ${Math.max(...M.matches.map(m => m.r))} rounds</span></div>
+        <div class="stat"><b>${goals}</b><span>Goals · ${(goals / M.matches.length).toFixed(1)} per match</span></div>
+        <div class="stat"><b>${names(ts)}</b><span>Top scorer · ${ts[0].goals} goals</span></div>
+        <div class="stat"><b>${names(ta)}</b><span>Top assists · ${ta[0].assists}</span></div>
+        <div class="stat"><b>${names(tg)}</b><span>Best goalkeeper · ${tg[0].saves} saves</span></div>
+      </div>
+    </div></div>
+    <div class="wrap">
+      <section><div class="fmt">
+        <div><div class="muted" style="font-size:12px;text-transform:uppercase;letter-spacing:.08em">Format</div><b>${esc(t.format)}</b>
+          <div class="muted">${esc(t.points)} Started ${esc(localDay(t.start))}, ${esc(localTime(t.start))} ${esc(TZL)}.</div></div>
+        <div class="chips">${(t.settings || []).map(s => `<span class="badge">${esc(s)}</span>`).join('')}<span class="badge">Prize: ${esc(t.prize)}</span></div>
+        <details class="rules"><summary>Tournament rules</summary><dl>${(t.rules || []).map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl></details>
+        <div class="muted">Organised by IFF staff: ${(t.staff || []).map(esc).join(', ')} ·
+          <a href="${esc(HUB + '/tournaments/' + encodeURIComponent(t.id))}" target="_blank" rel="noopener" style="color:var(--gold)">Tournament on Strikers Hub ↗</a></div></div></section>
+      <section><div class="sh"><h3>Final table</h3><span class="muted">official, Strikers Hub</span></div>${mtableHtml()}</section>
+      <section><div class="sh"><h3>Team of the Tournament</h3><span class="muted">avg rating ${esc(t.totsAvg)}</span></div>
+          <div class="box lbs tots">${(t.tots || []).map(([n, pos, k]) => { const x = M.P.find(p => p.name === n && p.teams.includes(k)) || {name: n, teams: [k], apps: 0}; const dp = linkOf(d, x);
+            return `<div class="lb ${dp ? 'click' : ''}" ${dp ? `data-p="${esc(dp.id)}"` : ''}><span class="badge" style="width:36px;text-align:center">${esc(pos)}</span>${pava(x, dp)}
+              <span class="who"><b>${esc(n)}</b><small>${esc(MT(k).name)}${x.apps ? ` · ${x.goals} G · ${x.assists} A${x.saves ? ' · ' + x.saves + ' saves' : ''}` : ''}</small></span>${mlogo(MT(k))}</div>`; }).join('')}</div>
+      </section>
+      <section><div class="sh"><h3>Leaders</h3><span class="muted">summed from every match's player statistics</span></div>
+        <div class="lbs">
+          ${lbHtml('Goals', d, 'goals', by('goals'))}
+          ${lbHtml('Assists', d, 'assists', by('assists'))}
+          ${lbHtml('Saves', d, 'saves', by('saves'))}
+          ${lbHtml('Rating (5+ apps)', d, 'rating', by('rating', x => x.apps >= 5), rt)}
+          ${lbHtml('Goals + assists', d, 'ga', by('ga'))}
+          ${lbHtml('Passes', d, 'passes', by('passes'))}
+        </div></section>
+      <section><div class="sh"><h3>Player statistics</h3><span class="muted">${M.P.length} players</span></div><div id="mstats">${masterStatsTable()}</div></section>
+      <section><div class="sh"><h3>Teams</h3></div><div class="clubs">${M.table.map(([k, p, w, dr, l, gf, ga, pts], i) => { const tm = MT(k);
+        return `<a class="club" href="${mhref(k)}" style="--c1:${esc(tm.color)};--c2:${esc(tm.color)};--tc:${esc(tm.color)}">
+          <div class="top">${mlogo(tm, 'md')}<div><h4>${esc(tm.name)}</h4><div class="cap">${[tm.country, tm.disbanded ? 'disbanded' : tm.captain ? 'Captain: ' + tm.captain : ''].filter(Boolean).map(esc).join(' · ') || '&nbsp;'}</div></div></div>
+          <div class="nums"><div><b>#${i + 1}</b><span>Place</span></div><div><b>${pts}</b><span>Points</span></div><div><b>${M.rows.filter(x => x.team === k).length}</b><span>Players used</span></div></div></a>`; }).join('')}</div></section>
+      <section><div class="sh"><h3>Results &amp; schedule</h3><span class="muted">${esc(TZL)} · click a match to open it on Strikers Hub</span></div>${mroundsHtml()}</section>
+    </div>`;
+}
+
+function masterTeamPage(k) {
+  if (!M || !M.T[k]) return `<div class="wrap"><p class="empty">No such team. <a href="#/${MC}">${esc(COMPS[MC].name)}</a></p></div>`;
+  const t = M.T[k], d = draftMap(), i = M.table.findIndex(r => r[0] === k), [, p, w, dr, l, gf, ga, pts] = M.table[i];
+  const squad = M.rows.filter(x => x.team === k).sort((a, b) => b.apps - a.apps || b.goals - a.goals);
+  return `<div class="wrap"><section>
+    <div class="chead" style="--tc:${esc(t.color)}">${mlogo(t, 'lg')}
+      <div><div class="muted"><a href="#/${MC}/${esc(M.season)}" style="color:var(--gold)">${esc(COMPS[MC].name)} · ${esc(SEASONS.find(s => s.id === M.season)?.name || '')}</a>${t.country ? ' · ' + esc(t.country) : ''}</div><h1>${esc(t.name)}${k === M.tournament.champion ? ' 🏆' : ''}</h1>
+        <div class="muted">${t.disbanded ? '<span class="badge">Disbanded</span> · ' : t.captain ? `Captain: <b style="color:var(--txt)">${esc(t.captain)}</b> · ` : ''}
+          <a href="${esc(HUB + '/teams/' + encodeURIComponent(t.hub))}" target="_blank" rel="noopener" style="color:var(--gold)">Team on Strikers Hub ↗</a></div></div>
+      <div class="nums"><div><b>#${i + 1}</b><span>Place</span></div><div><b>${pts}</b><span>Points</span></div>
+        <div><b>${w}-${dr}-${l}</b><span>W-D-L</span></div><div><b>${gf}:${ga}</b><span>Goals</span></div></div>
+    </div></section>
+    <section><div class="sh"><h3>Season squad</h3><span class="muted">everyone who played for ${esc(t.name)}</span></div>
+      <div class="tw"><table class="ms"><thead><tr><th class="r" style="width:50px">#</th><th>Player</th><th>Pos</th><th class="r">Apps</th><th class="r">W</th><th class="r">G</th><th class="r">A</th><th class="r">Pas</th><th class="r">Def</th><th class="r">Sav</th><th class="r">Rtg</th></tr></thead><tbody>
+      ${squad.map(x => { const dp = linkOf(d, x);
+        return `<tr ${dp ? `class="click" data-p="${esc(dp.id)}" title="Open Draft League card"` : ''}><td class="r"><b>${x.num != null ? esc(x.num) : '—'}</b></td>
+        <td><span class="pn">${pava(x, dp)}<span><b>${esc(x.name)}</b>${dp ? ' <span class="badge">Draft</span>' : ''}${x.user ? `<small>@${esc(x.user)}</small>` : ''}</span></span></td>
+        <td>${esc(x.pos)}</td><td class="r">${x.apps}</td><td class="r">${x.w}</td><td class="r"><b>${x.goals}</b></td><td class="r">${x.assists}</td><td class="r">${x.passes}</td><td class="r">${x.def}</td><td class="r">${x.saves || ''}</td><td class="r">${rt(x.rating)}</td></tr>`; }).join('')}
+      </tbody></table></div></section>
+    <section><div class="sh"><h3>Matches</h3><span class="muted">${esc(TZL)} · click a match to open it on Strikers Hub</span></div><div class="box res mlist">${M.matches.filter(m => m.home === k || m.away === k).sort((a, b) => a.r - b.r)
+        .map(m => `<div class="rrow"><span class="muted">Round ${m.r} · ${esc(localDay(m.at))} · ${esc(localTime(m.at))}</span>${mfix(m)}</div>`).join('')}</div></section>
+    <section><div class="sh"><h3>Final table</h3></div>${mtableHtml(k)}</section></div>`;
+}
+
+// ---- Главная: все турниры, все команды, лучшие игроки федерации ----
+function tourCard(o) {
+  return `<a class="tcard" href="${esc(o.href)}">
+    <div class="tk"><span>${esc(o.kick)}</span><span class="tst ${esc(o.cls || '')}">${esc(o.status)}</span></div>
+    <h4>${esc(o.title)}</h4>
+    ${o.who ? `<div class="twho">${o.who.logo}<div><small>${esc(o.who.label)}</small><b>${esc(o.who.name)}</b></div></div>` : ''}
+    <div class="muted tm">${o.meta}</div>
+    ${o.logos ? `<div class="tlg">${o.logos}</div>` : ''}</a>`;
+}
+function homeTours() {
+  const out = [];
+  // Draft League
+  const ms = L?.matches || [], pl = ms.filter(played).length;
+  const lead = pl ? table()[0] : null, first = ms.find(x => !played(x));
+  out.push(tourCard({href: '#/draft', kick: 'Draft League', title: L?.tournament?.name || 'Draft Tournament',
+    status: !ms.length ? (S.done ? 'Draft complete' : 'Draft live') : pl === ms.length ? 'Completed' : pl ? 'In progress' : 'Upcoming', cls: pl === ms.length && ms.length ? 'done' : pl ? 'live' : 'soon',
+    who: lead ? {label: pl === ms.length ? 'Champion 🏆' : 'Leader', name: lead.c.name, logo: logo(lead.c, 'ico')} : null,
+    meta: ms.length ? `${pl} / ${ms.length} matches played${first ? ` · next ${esc(localDay(first.at))}, ${esc(localTime(first.at))}` : ''}` : `${S.clubs.length} clubs built in a live auction`,
+    logos: S.clubs.map(c => logo(c, 'ico')).join('')}));
+  // Лиги (Master League, Excellence League): по вкладке — сезону или группе
+  for (const [c, C] of Object.entries(COMPS)) for (const s of C.seasons) {
+    const d = C.ms[s.id];
+    if (!d) { out.push(tourCard({href: `#/${c}/${s.id}`, kick: C.name, title: `${C.name} · ${s.name}`, status: 'Coming soon', cls: 'soon', meta: esc(s.note || 'Starts soon.')})); continue; }
+    const t = d.tournament, ch = d.T[t.champion];
+    out.push(tourCard({href: `#/${c}/${s.id}`, kick: t.division, title: `${C.name} · ${s.name}`, status: t.status, cls: /complete/i.test(t.status) ? 'done' : 'live',
+      who: ch ? {label: (t.championLabel || 'Champion') + ' 🏆', name: ch.name, logo: mlogo(ch)} : null,
+      meta: `${d.table.length} teams · ${d.matches.length} matches · ${d.matches.reduce((n, x) => n + x.hs + x.as, 0)} goals`,
+      logos: d.table.map(r => mlogo(MTof(d, r[0]))).join('')}));
+  }
+  // Friday Cup — ближайший
+  if (FC?.editions?.length) { const e = fcNext(), [st, sk] = fcStatus(e), w = (e.teams || []).find(t => t.key === e.winner);
+    out.push(tourCard({href: `#/friday/${e.id}`, kick: 'Weekly knockout cup', title: `${FC.cup.name} · ${localDay(e.start)}`, status: st, cls: sk === 'open' ? 'open' : sk,
+      who: w ? {label: 'Winner 🏆', name: w.name, logo: flogo(w)} : null,
+      meta: `Kick-off ${esc(localDay(e.start))}, ${esc(localTime(e.start))} · ${(e.teams || []).length} / ${FC.cup.maxTeams} teams`,
+      logos: (e.teams || []).map(t => flogo(t)).join('')})); }
+  return out.join('');
+}
+const MTof = (d, k) => d.T[k] || {key: k, name: k, color: '#334155'};
+function homeTeams() {
+  const blocks = [];
+  for (const [c, C] of Object.entries(COMPS)) for (const s of C.seasons) { const d = C.ms[s.id]; if (!d) continue;
+    blocks.push([`${C.name} · ${s.name}`, `#/${c}/${s.id}`, d.table.map(([k, p, w, dr, l, gf, ga, pts], i) => { const t = MTof(d, k);
+      return `<a class="tchip" href="#/${esc(c)}/${esc(s.id)}/${esc(k)}">${mlogo(t)}<span><b>${esc(t.name)}</b><small>#${i + 1} · ${pts} pts${t.disbanded ? ' · disbanded' : ''}</small></span></a>`; }).join('')]); }
+  blocks.unshift(['Draft League', '#/clubs', S.clubs.map(cl => `<a class="tchip" href="#/club/${esc(cl.id)}">${logo(cl, 'ico')}<span><b>${esc(cl.name)}</b><small>Captain ${esc(cl.captain || '—')} · ${m(cl.value)}</small></span></a>`).join('')]);
+  return blocks.map(([h, href, body]) => `<div class="tblock"><div class="th"><b>${esc(h)}</b><a href="${esc(href)}">Open →</a></div><div class="tchips">${body}</div></div>`).join('');
+}
+// Игроки всех лиг федерации: строки складываются по нику на Хабе
+function fedPlayers() {
+  const P = {};
+  for (const C of Object.values(COMPS)) for (const d of Object.values(C.ms)) for (const x of d.rows) {
+    const k = (x.user || x.name).toLowerCase();
+    const p = P[k] || (P[k] = {name: x.name, user: x.user, pos: x.pos, tn: [], apps: 0, goals: 0, assists: 0, saves: 0, rs: 0, top: 0});
+    const tn = MTof(d, x.team).name; if (!p.tn.includes(tn)) p.tn.push(tn);
+    p.apps += x.apps; p.goals += x.goals; p.assists += x.assists; p.saves += x.saves; p.rs += x.rating * x.apps;
+    if (x.apps > p.top) { p.top = x.apps; p.name = x.name; p.pos = x.pos; }
+  }
+  return Object.values(P).map(p => ({...p, rating: p.apps ? p.rs / p.apps : 0}));
+}
+function fedLb(title, key, list, d, fmt) {
+  list = list.filter(x => x[key] > 0).sort((a, b) => b[key] - a[key] || a.name.localeCompare(b.name, 'en', {sensitivity: 'base'}));
+  return `<div class="box"><h4>${esc(title)}</h4>${list.slice(0, 5).map(x => { const dp = linkOf(d, x);
+    return `<div class="lb ${dp ? 'click' : ''}" ${dp ? `data-p="${esc(dp.id)}" title="Open Draft League card"` : ''}><span class="n">${list.findIndex(y => y[key] === x[key]) + 1}</span>${pava(x, dp)}
+      <span class="who"><b>${esc(x.name)}</b><small>${x.tn.map(esc).join(' · ')} · ${x.apps} apps</small></span><span class="v">${fmt ? fmt(x[key]) : x[key]}</span></div>`; }).join('') || '<div class="muted">No data yet.</div>'}</div>`;
+}
+function homeBody() {
+  const fp = fedPlayers(), d = draftMap();
+  return `<section><div class="sh"><h3>Tournaments</h3><a href="${HUB_FED}" target="_blank" rel="noopener">IFF on Strikers Hub ↗</a></div>
+      <div class="tours">${homeTours()}</div></section>
+    <section><div class="sh"><h3>Best players</h3><span class="muted">all IFF leagues · Master League &amp; Excellence League</span></div>
+      <div class="lbs four">
+        ${fedLb('Goals', 'goals', fp, d)}
+        ${fedLb('Assists', 'assists', fp, d)}
+        ${fedLb('Saves', 'saves', fp, d)}
+        ${fedLb('Rating (5+ apps)', 'rating', fp.filter(x => x.apps >= 5), d, rt)}
+      </div></section>
+    <section><div class="sh"><h3>Teams</h3><span class="muted">every club in the federation</span></div>${homeTeams()}</section>`;
+}
+
+// ---- Friday Cup: плашка дат, зарегистрированные команды, сетка ----
+const FR = ['Final', 'Semi-finals', 'Quarter-finals', 'Round of 16'];
+const flogo = (t, cls) => t ? mlogo({name: t.name, logo: t.logo, color: t.color || '#334155'}, cls) : '<span class="mlg" style="background:var(--bg2);color:var(--mut)">?</span>';
+function fcStatus(e) {
+  const now = Date.now();
+  if (e.winner) return ['Completed', 'done'];
+  if (/cancel/i.test(e.status || '')) return ['Cancelled', 'closed'];
+  if (e.regCloses && now < new Date(e.regCloses)) return ['Registration open', 'open'];
+  if (now < new Date(e.start)) return ['Registration closed', 'closed'];
+  return now < new Date(e.start).getTime() + 6 * 3600e3 ? ['Live', 'live'] : ['Finished', 'done'];
+}
+function fridayBar(cur) {
+  const list = [...FC.editions].sort((a, b) => new Date(b.start) - new Date(a.start));
+  return `<div class="seasons" role="tablist">${list.map(e => `<a href="#/friday/${esc(e.id)}" role="tab" class="${e.id === cur ? 'on' : ''}" aria-selected="${e.id === cur}">
+    <b>${esc(new Date(e.start).toLocaleDateString('en-GB', {day: 'numeric'}))}</b><span>${esc(localDay(e.start))}<small>${esc(fcStatus(e)[0])}</small></span></a>`).join('')}</div>`;
+}
+// Сетка: раунды из bracket; пока её нет — пустая сетка на maxTeams (16) с «TBD»
+function bracketHtml(e) {
+  const team = k => (e.teams || []).find(t => t.key === k);
+  let rounds = e.bracket || [];
+  const drawn = rounds.length > 0;
+  if (!drawn) { rounds = []; for (let n = (FC.cup.maxTeams || 16) / 2; n >= 1; n /= 2) rounds.push({name: FR[Math.log2(n)] || 'Round', matches: Array.from({length: n}, () => [null, null, null, null, null])}); }
+  return `<div class="bracket ${drawn ? '' : 'empty'}">${rounds.map(r => `<div class="bcol"><div class="bh">${esc(r.name)}</div><div class="bms">
+    ${r.matches.map(([id, h, a, hs, as]) => { const th = team(h), ta = team(a), done = hs != null && as != null;
+      const row = (t, k, s, win) => `<div class="bt ${win ? 'w' : ''}">${flogo(t)}<span>${t ? esc(t.name) : k ? esc(k) : 'TBD'}</span><b>${done ? esc(s) : ''}</b></div>`;
+      const inner = row(th, h, hs, done && +hs > +as) + row(ta, a, as, done && +as > +hs);
+      return id ? `<a class="bm" href="${esc(matchUrl({id}))}" target="_blank" rel="noopener" title="Open on Strikers Hub">${inner}</a>` : `<div class="bm">${inner}</div>`; }).join('')}
+    </div></div>`).join('')}</div>`;
+}
+function fridayPage(id) {
+  if (!FC?.editions?.length) return `<div class="wrap"><p class="empty">No Friday Cup yet.</p></div>`;
+  const e = FC.editions.find(x => x.id === id) || fcNext(), c = FC.cup, [st, sk] = fcStatus(e);
+  const n = (e.teams || []).length, win = (e.teams || []).find(t => t.key === e.winner);
+  return `<div class="hero"><div class="wrap">
+      <div class="kick">International Football Federation · weekly cup</div>
+      <h1 class="gold">${esc(c.name)}</h1>
+      <p>${esc(c.about)}</p>
+      ${fridayBar(e.id)}
+      ${win ? `<div class="champ">${flogo(win, 'md')}<div><div class="muted" style="font-size:12px;text-transform:uppercase;letter-spacing:.08em">Winner · ${esc(localDay(e.start))} 🏆</div><b>${esc(win.name)}</b></div></div>` : ''}
+      <div class="stats">
+        <div class="stat"><b class="fst ${sk}">${esc(st)}</b><span>${sk === 'open' ? 'closes ' + esc(localDay(e.regCloses)) + ', ' + esc(localTime(e.regCloses)) : 'status'}</span></div>
+        <div class="stat"><b>${esc(localDay(e.start))}</b><span>Kick-off ${esc(localTime(e.start))} · ${esc(TZL)}</span></div>
+        <div class="stat"><b>${n} / ${c.maxTeams}</b><span>Teams registered${n < c.minTeams && !e.bracket?.length ? ` · needs ${c.minTeams - n} more to start` : ''}</span></div>
+        <div class="stat"><b>${esc(c.prize)}</b><span>Prize</span></div>
+      </div>
+    </div></div>
+    <div class="wrap">
+      <section><div class="fmt">
+        <div><div class="muted" style="font-size:12px;text-transform:uppercase;letter-spacing:.08em">Format</div><b>${esc(c.format)}</b>
+          <div class="muted">One match per tie, the loser is out. At least ${c.minTeams} teams are needed to start; up to ${c.maxTeams} can enter.</div></div>
+        <div class="chips">${(c.settings || []).map(s => `<span class="badge">${esc(s)}</span>`).join('')}<span class="badge">Prize: ${esc(c.prize)}</span></div>
+        <div class="muted">Organised by IFF staff: ${(c.staff || []).map(esc).join(', ')} ·
+          <a href="${esc(HUB + '/tournaments/' + encodeURIComponent(e.hub))}" target="_blank" rel="noopener" style="color:var(--gold)">This cup on Strikers Hub ↗</a></div></div></section>
+      <section><div class="sh"><h3>Bracket</h3><span class="muted">${e.bracket?.length ? 'click a match to open it on Strikers Hub' : 'drawn when registration closes'}</span></div>${bracketHtml(e)}</section>
+      <section><div class="sh"><h3>Registered teams</h3><span class="muted">${n} of ${c.maxTeams}</span></div>
+        <div class="clubs">${(e.teams || []).map(t => `<a class="club" href="${esc(HUB + '/teams/' + encodeURIComponent(t.hub))}" target="_blank" rel="noopener" style="--c1:var(--gold);--c2:var(--gold);--tc:var(--gold)">
+          <div class="top">${flogo(t, 'md')}<div><h4>${esc(t.name)}</h4><div class="cap">${esc(t.country || '')}${t.players ? ' · squad ' + esc(t.players) : ''}</div></div></div></a>`).join('')}
+          ${Array.from({length: Math.max(0, c.maxTeams - n)}, () => '<div class="club slot"><div class="top"><span class="mlg md" style="background:var(--bg2);color:var(--mut)">?</span><div><h4 class="muted">Open slot</h4></div></div></div>').join('')}</div></section>
+    </div>`;
+}
+
+function playersPage() {
+  const chips = [['', 'All'], ['CAP', 'Captains'], ['GK', 'Goalkeepers'], ['DEF', 'Defenders'], ['MID', 'Midfielders'], ['ATT', 'Attackers']];
+  return `<div class="wrap"><section>
+    <div class="sh"><h3>All players</h3><span class="muted" id="cnt"></span></div>
+    <div class="tools">
+      <input id="q" type="search" placeholder="Find a player" value="${esc(filt.q)}">
+      <div class="chips" id="chips">${chips.map(([v, l]) => `<span class="chip ${filt.pos === v ? 'on' : ''}" data-v="${v}">${l}</span>`).join('')}</div>
+      <select id="club"><option value="">All clubs</option>${S.clubs.map(c => `<option value="${c.id}" ${filt.club === c.id ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}<option value="free" ${filt.club === 'free' ? 'selected' : ''}>Free agents</option></select>
+      <select id="sort">${[['price', 'Price'], ['goals', 'Goals'], ['assists', 'Assists'], ['matches', 'Matches'], ['gk', 'Saves'], ['winrate', 'Win rate'], ['name', 'Name']].map(([v, l]) => `<option value="${v}" ${filt.sort === v ? 'selected' : ''}>Sort: ${l}</option>`).join('')}</select>
+    </div>
+    <div class="cards" id="grid"></div></section></div>`;
+}
+function drawGrid() {
+  const q = filt.q.trim().toLowerCase();
+  const posOk = p => !filt.pos || (filt.pos === 'CAP' ? p.captain : (POS[filt.pos] || []).includes((H(p) || {}).pos));
+  let list = S.players.filter(p =>
+    (!q || p.name.toLowerCase().includes(q)) && posOk(p) &&
+    (!filt.club || (filt.club === 'free' ? !p.club : p.club && p.club.id === filt.club)));
+  const k = filt.sort, hv = (p, f) => +((H(p) || {})[f] ?? -1);
+  list.sort((a, b) => k === 'name' ? a.name.localeCompare(b.name)
+    : k === 'price' ? (b.price ?? -1) - (a.price ?? -1) || a.name.localeCompare(b.name)
+    : hv(b, k) - hv(a, k) || (b.price ?? -1) - (a.price ?? -1));
+  $('grid').innerHTML = list.map(p => card(p)).join('') || '<p class="empty">Nobody found</p>';
+  $('cnt').textContent = list.length + ' players';
+}
+
+function openPlayer(id) {
+  const p = S.players.find(p => p.id === id);
+  if (!p) return;
+  const h = H(p) || {};
+  const prof = h.profile ? (h.profile.startsWith('http') ? h.profile : HUB + '/profile/' + h.profile) : null;
+  const same = p.club ? p.club.players.filter(x => x !== p) : [];
+  $('mbox').innerHTML = `<button class="x" id="x" aria-label="Close">×</button>
+    <div>${card(p, true)}</div>
+    <div>
+      <div class="muted">${p.captain ? 'Captain' : 'Player'}${h.pos ? ' · ' + esc(h.pos) : ''}${R(p) && R(p).num != null ? ' · #' + esc(R(p).num) : ''}</div>
+      <h2 style="margin:2px 0 4px;font-size:30px">${esc(p.name)}</h2>
+      <div>${p.club ? `<a href="#/club/${p.club.id}" style="color:var(--gold);font-weight:700;display:inline-flex;gap:8px;align-items:center">${logo(p.club, 'ico')}${esc(p.club.name)}</a>` : '<span class="badge">Free agent — not sold in the draft</span>'}
+        ${h.club ? `<span class="muted"> · Strikers Hub club: ${esc(h.club)}</span>` : ''}
+        ${h.hubName ? `<div class="muted">On Strikers Hub as <b>${esc(h.hubName)}</b></div>` : ''}</div>
+      <div class="kv">
+        <div><b>${p.price != null ? m(p.price) : '—'}</b><span>${p.captain ? 'Captain value' : p.moved ? 'Transfer fee' : 'Draft price'}</span></div>
+        ${p.ban ? `<div><b style="font-size:15px">${esc(when(p.ban))}</b><span>Transfer ban until</span></div>` : ''}
+        ${isGK(h) ? `<div><b>${num(h.gk)}</b><span>IFF saves</span></div>` : `
+        <div><b>${num(h.matches)}</b><span>IFF matches</span></div>
+        <div><b>${num(h.goals)}</b><span>Goals</span></div>
+        <div><b>${num(h.assists)}</b><span>Assists</span></div>
+        <div><b>${num(h.passes)}</b><span>Passes</span></div>
+        <div><b>${num(h.def)}</b><span>Defence</span></div>
+        <div><b>${num(h.gk)}</b><span>Saves</span></div>
+        <div><b>${h.winrate != null ? esc(h.winrate) + '%' : '—'}</b><span>Win rate</span></div>`}
+      </div>
+      ${prof ? `<a class="btn" href="${esc(prof)}" target="_blank" rel="noopener">Strikers Hub profile ↗</a>`
+             : `<span class="muted">No Strikers Hub stats for this player yet.</span>`}
+      ${same.length ? `<p class="muted" style="margin-top:18px">Teammates: ${same.map(x => esc(x.name)).join(', ')}</p>` : ''}
+    </div>`;
+  $('modal').classList.add('on');
+  $('x').onclick = closeModal;
+}
+function closeModal() { $('modal').classList.remove('on'); }
+
+// ---- трансферы ----
+// Правила — на сервере (tr_offer / tr_answer / tr_cancel в supabase.sql); здесь только показ и кнопки.
+const when = t => new Date(t).toLocaleString('en-GB', {day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit'});
+const PL = pid => S.players.find(p => p.pid === pid);
+const CL = tid => tid == null ? null : S.clubs.find(c => c.team && c.team.id === tid) || null;
+const bank = c => c.budget - c.spent;
+const squad = c => c.players.filter(p => !p.captain).length;
+const clubName = c => c ? `<span style="display:inline-flex;gap:6px;align-items:center">${logo(c, 'ico')}${esc(c.name)}</span>` : '<span class="badge">Free agent</span>';
+// Кто отвечает на предложение: свободный агент сам, иначе — клуб, который НЕ предлагал
+const answerer = t => t.from_team == null ? 'player' : t.by_team === t.to_team ? t.from_team : t.to_team;
+let tf = {pid: '', amount: '', buyer: ''};   // набранное в форме переживает перерисовку
+let links = null;                            // ссылки свободных агентов (ведущий)
+
+// Фейковые медиа: у каждой сделки свои 2 комментария, выбираются детерминированно по id сделки
+const MEDIA = [
+  {n: 'IFF Insider', h: '@iff_insider', c: '#b8862b'}, {n: 'Strikers Daily', h: '@strikersdaily', c: '#1d5fa8'},
+  {n: 'Touchline Talk', h: '@touchlinetalk', c: '#0f766e'}, {n: 'Draft Watch', h: '@draftwatch', c: '#7c3aed'},
+  {n: 'Transfer Whispers', h: '@tr_whispers', c: '#be123c'}, {n: 'The Final Whistle', h: '@finalwhistle', c: '#334155'},
+];
+const LINES = {
+  free: ['{p} signs for {to} as a free agent. Low risk, could be a masterstroke.',
+    'Nobody bought {p} in the draft. {to} did not need a second invitation.',
+    '{to} pick up {p} off the free market for {fee}. Quiet, smart business.',
+    'Free agent no more: {p} puts pen to paper with {to}.'],
+  big: ['{fee} for {p}?! {to} are not here to make up the numbers.',
+    'Huge fee. {from} bank {fee} and {p} heads to {to}.',
+    'Was {p} worth {fee}? {to} clearly think so.',
+    'The market just went crazy: {p} to {to} for {fee}.'],
+  cheap: ['{p} for only {fee}? Bargain of the window for {to}.',
+    '{from} let {p} go for {fee}. Fans are already asking questions.',
+    'Daylight robbery: {to} land {p} for {fee}.'],
+  normal: ['Done deal: {p} moves from {from} to {to} for {fee}.',
+    '{p} completes the move to {to}. Fair price, fair deal.',
+    'Sources say {p} has already trained with {to}. {fee} well spent?',
+    '{from} cash in {fee}. Can they replace {p}?'],
+  any: ['{p} is locked in at {to} until {ban} — transfer ban rules.',
+    'Big week for {to}. Next stop: the pitch.',
+    'Tactics board update: {p} in, {to} looking sharper.',
+    'Agents are already calling about {p}. Too late, ban until {ban}.'],
+};
+function rng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1);
+  t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+function media(t, p, from, to) {
+  const r = rng(t.id * 7919 + 13), pick = a => a[Math.floor(r() * a.length)];
+  const fee = +t.amount, old = t.old_price != null ? +t.old_price : null;
+  const kind = !from ? 'free' : (fee >= 60 || (old && fee >= old * 1.5)) ? 'big' : (old && fee <= old * 0.7) ? 'cheap' : 'normal';
+  const ban = p && p.ban ? when(p.ban) : '3 days';
+  const fill = s => s.replace(/\{(\w+)\}/g, (_, k) => ({p: p ? p.name : 'player', to: to ? to.name : '?', from: from ? from.name : 'free agency', fee: m(fee), ban})[k]);
+  const outs = [...MEDIA].sort(() => r() - .5).slice(0, 2);
+  const texts = [pick(LINES[kind]), pick(r() < .5 ? LINES[kind] : LINES.any)];
+  if (texts[0] === texts[1]) texts[1] = pick(LINES.any);
+  return outs.map((o, i) => ({...o, text: fill(texts[i]), likes: 20 + Math.floor(r() * 900)}));
+}
+
+function offerRow(t, acts) {
+  const p = PL(t.player_id), from = CL(t.from_team), to = CL(t.to_team), by = CL(t.by_team);
+  return `<div class="offer"><div class="who"><b ${p ? `data-p="${esc(p.id)}" style="cursor:pointer"` : ''}>${esc(p ? p.name : '?')}</b>
+      <div class="sub">${from ? clubName(from) : 'free agent'} → ${clubName(to)} · ${by === to ? 'buy' : 'sell'} offer from ${esc(by ? by.name : '?')} · ${esc(when(t.created))}</div></div>
+    <span class="amt">${m(t.amount)}</span>
+    ${acts.includes('yes') ? `<button class="btn" data-tr="yes" data-id="${t.id}">Accept</button>` : ''}
+    ${acts.includes('no') ? `<button class="btn no" data-tr="no" data-id="${t.id}">Reject</button>` : ''}
+    ${acts.includes('cancel') ? `<button class="btn ghost" data-tr="cancel" data-id="${t.id}">Withdraw</button>` : ''}</div>`;
+}
+const list = (arr, acts, empty) => arr.length ? arr.map(t => offerRow(t, acts)).join('') : `<div class="muted">${empty}</div>`;
+
+function offerForm(me) {
+  const opt = p => `<option value="${p.pid}" ${String(tf.pid) === String(p.pid) ? 'selected' : ''} ${p.ban ? 'disabled' : ''}>${esc(p.name)} · ${p.club ? esc(p.club.name) + ' · ' + m(p.price) : 'free agent'}${p.ban ? ' · ban until ' + esc(when(p.ban)) : ''}</option>`;
+  const real = S.players.filter(p => !p.captain);
+  const others = real.filter(p => p.club && p.club !== me).sort((a, b) => a.club.name.localeCompare(b.club.name) || b.price - a.price);
+  const free = real.filter(p => !p.club).sort((a, b) => a.name.localeCompare(b.name));
+  const mine = real.filter(p => p.club === me);
+  const sel = PL(+tf.pid), selling = sel && sel.club === me;
+  return `<div class="form">
+    <label>Player<select id="tf-p"><option value="">Choose a player…</option>
+      <optgroup label="Buy from another club">${others.map(opt).join('')}</optgroup>
+      <optgroup label="Sign a free agent">${free.map(opt).join('')}</optgroup>
+      <optgroup label="Sell one of your players">${mine.map(opt).join('')}</optgroup></select></label>
+    ${selling ? `<label>Sell to<select id="tf-b"><option value="">Choose a club…</option>${S.clubs.filter(c => c !== me && c.team)
+      .map(c => `<option value="${c.team.id}" ${String(tf.buyer) === String(c.team.id) ? 'selected' : ''}>${esc(c.name)} · bank ${m(bank(c))}</option>`).join('')}</select></label>` : ''}
+    <label>Fee, M<input id="tf-a" type="number" min="0" step="0.1" inputmode="decimal" placeholder="${sel && sel.price != null ? 'now ' + m(sel.price) : '0'}" value="${esc(tf.amount)}"></label>
+    <div class="muted" style="font-size:13px">${!sel ? 'Pick a player to buy, sign or sell.' : selling ? `The other captain decides. Money comes to your club.`
+      : sel.club ? `${esc(sel.club.name)}'s captain decides. Money goes from your club to theirs.` : `${esc(sel.name)} decides. The fee leaves your bank.`}
+      After the move the player has a ${S.cfg?.ban_days ?? 3}-day transfer ban.</div>
+    <button class="btn" id="tf-send">Send offer</button></div>`;
+}
+
+function transfersPage() {
+  const head = `<div class="hero"><div class="wrap">
+      <div class="kick">Draft League</div><h1 class="gold">Transfers</h1>
+      <p>Captains buy and sell players between clubs and sign free agents directly. Money moves from club to club, and every player who moves gets a ${S.cfg?.ban_days ?? 3}-day transfer ban.</p>`;
+  if (!S.transfers) return head + `</div></div><div class="wrap"><section><div class="soon">The transfer market opens soon.</div></section></div>`;
+  const T = S.transfers, done = T.filter(t => t.status === 'done'), pend = T.filter(t => t.status === 'pending');
+  const vol = done.reduce((s, t) => s + +t.amount, 0);
+  const top = [...done].sort((a, b) => b.amount - a.amount)[0];
+  let mePart = '';
+  if (ME && ME.role === 'captain') {
+    const c = CL(ME.team_id);
+    if (c) mePart = `<section><div class="me" style="${cvars(c)}">${logo(c)}<div><div class="muted">Captain</div><h4>${esc(c.name)}</h4></div>
+        <div class="nums"><div><b>${m(bank(c))}</b><span>Bank</span></div><div><b>${squad(c)}/${S.cfg?.slots ?? '—'}</b><span>Players</span></div>
+        <button class="btn ghost" id="tf-out">Exit</button></div></div></section>
+      <section class="grid2">
+        <div class="box"><h4>Offers waiting for you</h4>${list(pend.filter(t => answerer(t) === ME.team_id), ['yes', 'no'], 'Nothing to answer.')}</div>
+        <div class="box"><h4>Make an offer</h4>${S.done ? offerForm(c) : '<div class="muted">The market opens when the draft auction is over.</div>'}</div>
+      </section>
+      <section><div class="box"><h4>Your open offers</h4>${list(pend.filter(t => t.by_team === ME.team_id), ['cancel'], 'You have no open offers.')}</div></section>`;
+  } else if (ME && ME.role === 'player') {
+    const p = PL(ME.player_id);
+    mePart = `<section><div class="me"><div><div class="muted">Free agent</div><h4>${esc(p ? p.name : 'Player')}</h4></div>
+        <div class="nums"><button class="btn ghost" id="tf-out">Exit</button></div></div></section>
+      <section><div class="box"><h4>Offers to you</h4>${list(pend.filter(t => t.player_id === ME.player_id && t.from_team == null), ['yes', 'no'], 'No offers yet.')}</div></section>`;
+  } else if (ME && ME.role === 'host') {
+    mePart = `<section><div class="me"><div><div class="muted">Host</div><h4>Transfer desk</h4></div>
+        <div class="nums"><button class="btn ghost" id="tf-links">Free agent links</button><button class="btn ghost" id="tf-out">Exit</button></div></div></section>
+      ${links ? `<section><div class="box links"><h4>Free agent links — send each player their own</h4>${links.length ? links.map(l =>
+        `<div class="offer"><div class="who"><b>${esc(RENAME[l.name.toLowerCase()] || l.name)}</b></div><input readonly value="${esc(location.origin + location.pathname + '#player=' + l.code)}" style="flex:2"></div>`).join('') : '<div class="muted">No free agents.</div>'}</div></section>` : ''}
+      <section><div class="box"><h4>All open offers — you can answer for anyone</h4>${list(pend, ['yes', 'no', 'cancel'], 'No open offers.')}</div></section>`;
+  }
+  return head + `<div class="stats">
+        <div class="stat"><b>${done.length}</b><span>Transfers done</span></div>
+        <div class="stat"><b>${m(vol)}</b><span>Money moved</span></div>
+        <div class="stat"><b>${top ? esc((PL(top.player_id) || {}).name || '?') : '—'}</b><span>Biggest fee · ${top ? m(top.amount) : '—'}</span></div>
+        <div class="stat"><b>${pend.length}</b><span>Open offers</span></div>
+      </div></div></div>
+    <div class="wrap">${mePart}
+      ${!ME ? `<section><div class="box muted">Captains: open your captain link (the same one as on the draft site, but on this page) to make offers.
+        Free agents get their own link from the host.</div></section>` : ''}
+      <section class="grid2" style="align-items:start">
+        <div><div class="sh"><h3>Transfer news</h3></div><div class="news">${done.length ? done.map(story).join('') : '<div class="soon">No transfers yet. The first deal will be all over the news.</div>'}</div></div>
+        <div>
+          <div class="sh"><h3>Club banks</h3></div>
+          <div class="tw"><table><thead><tr><th>Club</th><th class="r">Bank</th><th class="r">Players</th></tr></thead><tbody>
+          ${[...S.clubs].sort((a, b) => bank(b) - bank(a)).map(c => `<tr class="click" data-href="#/club/${c.id}"><td>${clubName(c)}</td><td class="r"><b>${m(bank(c))}</b></td><td class="r">${squad(c)}</td></tr>`).join('')}
+          </tbody></table></div>
+          <div class="sh" style="margin-top:26px"><h3>Open offers</h3></div>
+          <div class="box">${list(pend, [], 'No open offers right now.')}</div>
+        </div>
+      </section>
+    </div>`;
+}
+
+function story(t) {
+  const p = PL(t.player_id), from = CL(t.from_team), to = CL(t.to_team);
+  const posts = media(t, p, from, to);
+  return `<article class="story" style="${cvars(to)}">
+    <div class="top"><div class="ava" ${p ? `data-p="${esc(p.id)}" style="cursor:pointer"` : ''}>${p ? face(p) : SILHOUETTE}</div>
+      <div><span class="tag" style="font-size:10px;padding:2px 7px;border-radius:5px;background:var(--gold);color:#1a1204;font-weight:800">OFFICIAL</span>
+        <h5>${esc(p ? p.name : '?')} ${from ? 'joins' : 'signs for'} ${esc(to ? to.name : '?')}</h5>
+        <div class="route">${clubName(from)} → ${clubName(to)} · ${esc(when(t.decided || t.created))}</div></div>
+      <div class="fee"><b>${m(t.amount)}</b><span>${from ? 'fee' : 'signing'}</span></div></div>
+    ${posts.map(x => `<div class="post"><div class="av" style="background:${x.c}">${esc(x.n.split(' ').map(w => w[0]).join('').slice(0, 2))}</div>
+      <div><b>${esc(x.n)}</b><span class="h">${esc(x.h)}</span><p>${esc(x.text)}</p><div class="lk">♥ ${x.likes}</div></div></div>`).join('')}
+  </article>`;
+}
+
+function bindTransfers() {
+  const p = $('tf-p'), a = $('tf-a'), b = $('tf-b');
+  if (p) p.onchange = () => { tf.pid = p.value; tf.buyer = ''; route(); };
+  if (a) a.oninput = () => { tf.amount = a.value; };
+  if (b) b.onchange = () => { tf.buyer = b.value; };
+  if ($('tf-out')) $('tf-out').onclick = () => { logout(); links = null; route(); };
+  if ($('tf-links')) $('tf-links').onclick = async () => {
+    try { links = await rpc('player_links', {c: CODE}); route(); } catch (e) { toast(e.message, true); } };
+  if ($('tf-send')) $('tf-send').onclick = async e => {
+    if (!tf.pid) return toast('Choose a player', true);
+    if (tf.amount === '' || isNaN(+tf.amount)) return toast('Enter the fee', true);
+    const sel = PL(+tf.pid), selling = sel && sel.club && sel.club === CL(ME.team_id);
+    if (selling && !tf.buyer) return toast('Choose the club to sell to', true);
+    e.target.disabled = true;
+    try {
+      apply(await rpc('tr_offer', {c: CODE, pid: +tf.pid, amount: +tf.amount, buyer: selling ? +tf.buyer : null}));
+      toast('Offer sent'); tf = {pid: '', amount: '', buyer: ''}; route();
+    } catch (err) { toast(err.message, true); e.target.disabled = false; }
+  };
+}
+// Кнопки Accept / Reject / Withdraw
+document.addEventListener('click', async e => {
+  const bt = e.target.closest('[data-tr]');
+  if (!bt) return;
+  const id = +bt.dataset.id, act = bt.dataset.tr;
+  bt.disabled = true;
+  try {
+    apply(act === 'cancel' ? await rpc('tr_cancel', {c: CODE, oid: id}) : await rpc('tr_answer', {c: CODE, oid: id, yes: act === 'yes'}));
+    toast(act === 'yes' ? 'Transfer done!' : act === 'no' ? 'Offer rejected' : 'Offer withdrawn');
+    route();
+  } catch (err) { toast(err.message, true); bt.disabled = false; }
+});
+
+function route() {
+  closeModal();
+  const [, page = '', arg = '', arg2 = ''] = (location.hash.replace(/^#/, '') || '/').split('/');
+  for (const a of document.querySelectorAll('#nav a'))
+    a.classList.toggle('on', a.dataset.r === (page === 'club' ? 'clubs' : page || 'home'));
+  if (!S) return;
+  const app = $('app');
+  if (page === 'draft') app.innerHTML = draftPage();
+  else if (COMPS[page]) {
+    // #/master, #/master/<сезон>, #/master/<сезон>/<команда> (так же #/excellence/<группа>/…); старые #/master/<команда> — вкладка по умолчанию
+    useComp(page);
+    const a = decodeURIComponent(arg), b = decodeURIComponent(arg2);
+    const s = SEASONS.find(x => x.id === a);
+    const sid = s ? s.id : defSeason(), team = s ? b : a;
+    if (s && !MS[sid]) app.innerHTML = masterSoonPage(s);
+    else {
+      M = MS[sid] || null;
+      if (mf.key !== page + '/' + sid) { mf.key = page + '/' + sid; mf.team = ''; }
+      app.innerHTML = team ? masterTeamPage(team) : masterPage(); bindMaster();
+    }
+  }
+  else if (page === 'friday') { app.innerHTML = fridayPage(decodeURIComponent(arg)); }
+  else if (page === 'clubs') app.innerHTML = clubsPage();
+  else if (page === 'club') app.innerHTML = clubPage(decodeURIComponent(arg));
+  else if (page === 'transfers') { app.innerHTML = transfersPage(); bindTransfers(); }
+  else if (page === 'players') {
+    app.innerHTML = playersPage(); drawGrid();
+    $('q').oninput = e => { filt.q = e.target.value; drawGrid(); };
+    $('club').onchange = e => { filt.club = e.target.value; drawGrid(); };
+    $('sort').onchange = e => { filt.sort = e.target.value; drawGrid(); };
+    $('chips').onclick = e => { const t = e.target.closest('.chip'); if (!t) return; filt.pos = t.dataset.v;
+      for (const c of $('chips').children) c.classList.toggle('on', c === t); drawGrid(); };
+  } else app.innerHTML = home();
+}
+
+document.addEventListener('click', e => {
+  const p = e.target.closest('[data-p]');
+  if (p && !e.target.closest('a')) { openPlayer(p.dataset.p); return; }
+  const r = e.target.closest('tr[data-href]');
+  if (r) location.hash = r.dataset.href;
+});
+$('modal').addEventListener('click', e => { if (e.target.id === 'modal') closeModal(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+window.addEventListener('hashchange', () => { route(); scrollTo(0, 0); });
+
+// Новое состояние из базы (после действия — без перерисовки: её делает вызвавший)
+function apply(st) { lastSig = sig(st); S = build(st); }
+const sig = st => JSON.stringify([st.teams, st.players, st.transfers]) + JSON.stringify(hub) + JSON.stringify(faces) + JSON.stringify(L) + JSON.stringify(Object.values(COMPS).map(c => Object.values(c.ms).map(x => [x.matches, x.rows]))) + JSON.stringify(FC);
+async function refresh() {
+  try {
+    const [st] = await Promise.all([loadDraft(), loadHub(), loadFaces(), loadLeague(), loadMaster(), loadFriday(), whoami()]);
+    // Перерисовываем, только если что-то поменялось: не сбиваем поиск, открытую карточку и набранное предложение
+    if (sig(st) !== lastSig) {
+      apply(st);
+      const typing = document.activeElement && /^(INPUT|SELECT)$/.test(document.activeElement.tagName);
+      if (!$('modal').classList.contains('on') && !typing) route();
+    }
+    $('upd').textContent = 'Updated ' + new Date().toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'}) + '.';
+  } catch (e) {
+    if (!S) $('app').innerHTML = `<div class="wrap"><div class="err">Could not load the draft: ${esc(e.message)}</div></div>`;
+  }
+}
+refresh();
+setInterval(() => { if (!document.hidden) refresh(); }, 60000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
+</script>
+</body>
+</html>

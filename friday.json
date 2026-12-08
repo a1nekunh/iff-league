@@ -1,0 +1,32 @@
+{
+  "_comment": "IntlFF | Friday Cup — еженедельный кубок на выбывание (до 16 команд). editions — по одному на пятницу, id = дата (YYYY-MM-DD). teams — зарегистрированные команды (key, name, hub = id команды на Хабе, logo). bracket — раунды сетки, когда она появится: [{name, matches: [[id матча на Хабе или null, дома, в гостях, голы, голы]]}] (ключи команд; null — соперник ещё не известен). winner — ключ победителя.",
+  "updated": "2026-12-08",
+  "cup": {
+    "name": "Friday Cup",
+    "about": "Weekly IFF knockout cup, every Friday. Up to 16 teams, one match per tie: lose once and you are out, the last team standing wins.",
+    "format": "Single elimination · 8–16 teams",
+    "settings": ["5v5", "10 min", "Oddshot Stadium", "Golden goal on", "Steam", "Open registration"],
+    "prize": "Hub Title",
+    "staff": ["Aine", "aiku"],
+    "minTeams": 8,
+    "maxTeams": 16
+  },
+  "editions": [
+    {
+      "id": "2026-12-11",
+      "hub": "fcb3c11e-d4a8-4b89-8010-2ea676d3b458",
+      "start": "2026-12-11T20:00:00+02:00",
+      "regCloses": "2026-12-11T19:30:00+02:00",
+      "status": "Registration",
+      "teams": [
+        {"key": "leicester-city-fc", "name": "Leicester City FC", "hub": "7a4a3ce5-1003-406d-be81-5d3d4fcd2381", "logo": "logos/ml-leicester-city-fc.webp", "country": "United Kingdom", "players": "7/7"},
+        {"key": "ajax-football-club", "name": "Ajax Football Club", "hub": "97aae081-997a-4d9b-bf2a-199957cf5c17", "logo": "logos/t-ajax-football-club.webp", "country": "Turkey", "players": "7/7"},
+        {"key": "gaychester-city", "name": "Gaychester City", "hub": "335e107c-cdac-440c-a26b-23a23e841745", "logo": "logos/t-gaychester-city.webp", "country": "Bosnia and Herzegovina", "players": "5/7"},
+        {"key": "dingil-city", "name": "Dingil City", "hub": "5d2b9120-39a2-4688-ba8c-42c3234b1b94", "logo": "logos/t-dingil-city.png", "country": "Turkey", "players": "6/7"},
+        {"key": "traktora-fc", "name": "TRAKTORA FC", "hub": "ff7e2de8-b8f7-4a08-a0c4-caf846838c78", "logo": "logos/ml-traktora-fc.webp", "country": "Russia", "players": "6/7"}
+      ],
+      "bracket": [],
+      "winner": null
+    }
+  ]
+}

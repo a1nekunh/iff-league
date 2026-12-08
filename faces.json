@@ -1,0 +1,269 @@
+{
+    "_comment":  "Player photos. Key = player name in lower case (as in the draft; extra keys work as aliases). src = file in faces/. x, y = centre of the head (0..1 of the picture width/height), it is put in the centre of the frame. w = how much of the picture width fits across the frame (smaller = closer).",
+    "faces":  {
+                  "aine":  {
+                               "src":  "faces/aine.webp",
+                               "x":  0.551,
+                               "y":  0.13,
+                               "w":  0.322
+                           },
+                  "aine x crry_moon":  {
+                                           "src":  "faces/aine.webp",
+                                           "x":  0.551,
+                                           "y":  0.13,
+                                           "w":  0.322
+                                       },
+                  "goku":  {
+                               "src":  "faces/goku.webp",
+                               "x":  0.5,
+                               "y":  0.34,
+                               "w":  0.436
+                           },
+                  "yakson":  {
+                                 "src":  "faces/yakson.webp",
+                                 "x":  0.516,
+                                 "y":  0.268,
+                                 "w":  0.318
+                             },
+                  "burak":  {
+                                "src":  "faces/burak.webp",
+                                "x":  0.5,
+                                "y":  0.287,
+                                "w":  0.273
+                            },
+                  "sauron":  {
+                                 "src":  "faces/burak.webp",
+                                 "x":  0.5,
+                                 "y":  0.287,
+                                 "w":  0.273
+                             },
+                  "vil":  {
+                              "src":  "faces/vil.webp",
+                              "x":  0.502,
+                              "y":  0.293,
+                              "w":  0.276
+                          },
+                  "penaldo":  {
+                                  "src":  "faces/penaldo.webp",
+                                  "x":  0.412,
+                                  "y":  0.105,
+                                  "w":  0.304
+                              },
+                  "manojek":  {
+                                  "src":  "faces/manojek.png",
+                                  "x":  0.492,
+                                  "y":  0.131,
+                                  "w":  0.485
+                              },
+                  "jamin":  {
+                                "src":  "faces/manojek.png",
+                                "x":  0.492,
+                                "y":  0.131,
+                                "w":  0.485
+                            },
+                  "mongolow":  {
+                                   "src":  "faces/mongolow.png",
+                                   "x":  0.444,
+                                   "y":  0.082,
+                                   "w":  0.405
+                               },
+                  "xsmxleyx":  {
+                                   "src":  "faces/xsmxleyx.webp",
+                                   "x":  0.51,
+                                   "y":  0.242,
+                                   "w":  0.218
+                               },
+                  "shadoweq":  {
+                                   "src":  "faces/shadoweq.webp",
+                                   "x":  0.5,
+                                   "y":  0.067,
+                                   "w":  0.42
+                               },
+                  "mesiasz":  {
+                                  "src":  "faces/mesiasz.png",
+                                  "x":  0.487,
+                                  "y":  0.113,
+                                  "w":  0.411
+                              },
+                  "hooks":  {
+                                "src":  "faces/hooks.png",
+                                "x":  0.505,
+                                "y":  0.255,
+                                "w":  0.555
+                            },
+                  "42shako burmalda":  {
+                                           "src":  "faces/42shako.webp",
+                                           "x":  0.546,
+                                           "y":  0.384,
+                                           "w":  0.147
+                                       },
+                  "maniac":  {
+                                 "src":  "faces/maniac.webp",
+                                 "x":  0.505,
+                                 "y":  0.193,
+                                 "w":  0.21
+                             },
+                  "guigo":  {
+                                "src":  "faces/guigo.webp",
+                                "x":  0.488,
+                                "y":  0.172,
+                                "w":  0.171
+                            },
+                  "fernosiek":  {
+                                    "src":  "faces/fernosiek.webp",
+                                    "x":  0.511,
+                                    "y":  0.136,
+                                    "w":  0.258
+                                },
+                  "szymeno":  {
+                                  "src":  "faces/szymeno.webp",
+                                  "x":  0.508,
+                                  "y":  0.117,
+                                  "w":  0.466
+                              },
+                  "weil":  {
+                               "src":  "faces/weil.webp",
+                               "x":  0.493,
+                               "y":  0.126,
+                               "w":  0.466
+                           },
+                  "pina":  {
+                               "src":  "faces/pina.webp",
+                               "x":  0.504,
+                               "y":  0.171,
+                               "w":  0.278
+                           },
+                  "pesky8":  {
+                                 "src":  "faces/pesky8.webp",
+                                 "x":  0.489,
+                                 "y":  0.131,
+                                 "w":  0.383
+                             },
+                  "wfxd":  {
+                               "src":  "faces/wfxd.webp",
+                               "x":  0.455,
+                               "y":  0.136,
+                               "w":  0.363
+                           },
+                  "w4r":  {
+                              "src":  "faces/wfxd.webp",
+                              "x":  0.455,
+                              "y":  0.136,
+                              "w":  0.363
+                          },
+                  "darxen":  {
+                                 "src":  "faces/darxen.png",
+                                 "x":  0.51,
+                                 "y":  0.245,
+                                 "w":  0.47
+                             },
+                  "gragas":  {
+                                 "src":  "faces/gragas.png",
+                                 "x":  0.4,
+                                 "y":  0.122,
+                                 "w":  0.39
+                             },
+                  "rozowy help = ping":  {
+                                             "src":  "faces/rozowy.png",
+                                             "x":  0.5,
+                                             "y":  0.47,
+                                             "w":  0.84
+                                         },
+                  "rozowy":  {
+                                 "src":  "faces/rozowy.png",
+                                 "x":  0.5,
+                                 "y":  0.47,
+                                 "w":  0.84
+                             },
+                  "fresh":  {
+                                "src":  "faces/fresh.webp",
+                                "x":  0.436,
+                                "y":  0.45,
+                                "w":  0.56
+                            },
+                  "pawcio":  {
+                                 "src":  "faces/pawcio.png",
+                                 "x":  0.5,
+                                 "y":  0.263,
+                                 "w":  0.607
+                             },
+                  "farukaga":  {
+                                   "src":  "faces/farukaga.png",
+                                   "x":  0.501,
+                                   "y":  0.53,
+                                   "w":  0.607
+                               },
+                  "idk":  {
+                              "src":  "faces/idk.png",
+                              "x":  0.501,
+                              "y":  0.5,
+                              "w":  0.607
+                          },
+                  "juraplot":  {
+                                   "src":  "faces/juraplot.png",
+                                   "x":  0.502,
+                                   "y":  0.499,
+                                   "w":  0.607
+                               },
+                  "wischi":  {
+                                 "src":  "faces/wischi.png",
+                                 "x":  0.501,
+                                 "y":  0.501,
+                                 "w":  0.607
+                             },
+                  "xhik00":  {
+                                 "src":  "faces/xhik00.png",
+                                 "x":  0.501,
+                                 "y":  0.499,
+                                 "w":  0.608
+                             },
+                  "mrartem":  {
+                                  "src":  "faces/mrartem.png",
+                                  "x":  0.501,
+                                  "y":  0.501,
+                                  "w":  0.608
+                              },
+                  "kaboul":  {
+                                 "src":  "faces/juraplot.png",
+                                 "x":  0.502,
+                                 "y":  0.499,
+                                 "w":  0.607
+                             },
+                  "reckless":  {
+                                   "src":  "faces/reckless.webp",
+                                   "x":  0.42,
+                                   "y":  0.103,
+                                   "w":  0.26
+                               },
+                  "yigitcan":  {
+                                   "src":  "faces/yigitcan.webp",
+                                   "x":  0.475,
+                                   "y":  0.228,
+                                   "w":  0.27
+                               },
+                  "yeat n jeez":  {
+                                      "src":  "faces/yigitcan.webp",
+                                      "x":  0.475,
+                                      "y":  0.228,
+                                      "w":  0.27
+                                  },
+                  "aiku":  {
+                               "src":  "faces/aiku.webp",
+                               "x":  0.509,
+                               "y":  0.16,
+                               "w":  0.26
+                           },
+                  "neo":  {
+                               "src":  "faces/neo.webp",
+                               "x":  0.5,
+                               "y":  0.3,
+                               "w":  0.09
+                           },
+                  "wamek":  {
+                               "src":  "faces/wamek.webp",
+                               "x":  0.5,
+                               "y":  0.095,
+                               "w":  0.26
+                           }
+              }
+}
