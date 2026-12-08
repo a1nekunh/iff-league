@@ -173,7 +173,8 @@ async function friday() {
   // current edition: the nearest one that is not over yet
   const ed = F.editions.filter(e => e.id >= today && e.status !== 'Cancelled').sort((a, b) => a.id.localeCompare(b.id))[0];
   if (!ed) return;
-  const ok = await open(`${HUB}/tournaments/${ed.hub}?tab=teams`, () => !!document.querySelector('main img[alt$=" logo"]') || /ни одной команды|No teams/i.test(document.querySelector('main')?.innerText || ''));
+  // the Hub first shows a "not found / no teams" placeholder while loading, so wait for real team cards
+  const ok = await open(`${HUB}/tournaments/${ed.hub}?tab=teams`, () => !!document.querySelector('main img[alt$=" logo"]'), 35000);
   if (!ok) { log('friday: teams page did not load'); return; }
   await sleep(1500);
   const list = await page.evaluate(() => {
