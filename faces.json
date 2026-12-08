@@ -253,6 +253,18 @@
                                "y":  0.16,
                                "w":  0.26
                            },
+                  "floxy":  {
+                               "src":  "faces/floxy.webp",
+                               "x":  0.563,
+                               "y":  0.085,
+                               "w":  0.3
+                           },
+                  "afc | floxy":  {
+                               "src":  "faces/floxy.webp",
+                               "x":  0.563,
+                               "y":  0.085,
+                               "w":  0.3
+                           },
                   "andrei":  {
                                "src":  "faces/andrei.webp",
                                "x":  0.488,
