@@ -2,7 +2,7 @@
 # Запуск: powershell -ExecutionPolicy Bypass -File serve.ps1   → http://localhost:8000/
 param([int]$Port = 8000)
 $root = $PSScriptRoot
-$types = @{ '.html'='text/html; charset=utf-8'; '.js'='text/javascript'; '.mjs'='text/javascript'; '.wasm'='application/wasm'; '.sql'='text/plain; charset=utf-8'; '.css'='text/css'; '.json'='application/json'; '.txt'='text/plain; charset=utf-8'; '.png'='image/png'; '.svg'='image/svg+xml'; '.webp'='image/webp'; '.ico'='image/x-icon' }
+$types = @{ '.html'='text/html; charset=utf-8'; '.js'='text/javascript'; '.mjs'='text/javascript'; '.wasm'='application/wasm'; '.sql'='text/plain; charset=utf-8'; '.css'='text/css'; '.json'='application/json'; '.txt'='text/plain; charset=utf-8'; '.png'='image/png'; '.svg'='image/svg+xml'; '.webp'='image/webp'; '.ico'='image/x-icon'; '.woff2'='font/woff2' }
 $l = New-Object System.Net.HttpListener
 $l.Prefixes.Add("http://localhost:$Port/")
 $l.Start()
