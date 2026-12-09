@@ -1,6 +1,6 @@
 {
   "_comment": "IntlFF | Friday Cup — еженедельный кубок на выбывание (до 16 команд). editions — по одному на пятницу, id = дата (YYYY-MM-DD). teams — зарегистрированные команды (key, name, hub = id команды на Хабе, logo). bracket — раунды сетки, когда она появится: [{name, matches: [[id матча на Хабе или null, дома, в гостях, голы, голы]]}] (ключи команд; null — соперник ещё не известен). winner — ключ победителя.",
-  "updated": "2026-12-08",
+  "updated": "2026-12-09",
   "cup": {
     "name": "Friday Cup",
     "about": "Weekly IFF knockout cup, every Friday. Up to 16 teams, one match per tie: lose once and you are out, the last team standing wins.",
@@ -59,7 +59,7 @@
           "hub": "5d2b9120-39a2-4688-ba8c-42c3234b1b94",
           "logo": "logos/t-dingil-city.png",
           "country": "Turkey",
-          "players": "6/7"
+          "players": "7/7"
         },
         {
           "key": "traktora-fc",
@@ -67,7 +67,7 @@
           "hub": "ff7e2de8-b8f7-4a08-a0c4-caf846838c78",
           "logo": "logos/ml-traktora-fc.webp",
           "country": "Russia",
-          "players": "6/7"
+          "players": "7/7"
         },
         {
           "key": "werder-veremem",
