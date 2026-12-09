@@ -1,7 +1,8 @@
 // Auto-update of the IFF site from Strikers Hub. Runs in GitHub Actions (see .github/workflows/update.yml).
 // Reads public Hub pages in a headless browser, the same way a visitor sees them:
 //  - Draft Tournament: score of every finished match -> league.json (hs/as),
-//    player stats of each finished match -> hub.json (counted once, ids kept in hub.json "draftCounted").
+//    player stats of each finished match -> hub.json, field "draft" of each player (kept apart, not shown
+//    on the site; counted once, ids kept in hub.json "draftCounted").
 //  - Friday Cup: registered teams of the current edition -> friday.json (+ new team logos in logos/).
 // Changes nothing when the Hub does not answer or a page does not load.
 import { chromium } from 'playwright';
@@ -113,16 +114,16 @@ async function draft() {
         for (const p of t.rows) {
           const key = byName[p.name.toLowerCase()];
           if (!key) { log(`  stats: ${p.name} is not in hub.json, skipped`); continue; }
+          // Статистика драфт-турнира хранится отдельно (поле draft) и на сайте не показывается
           const s = hub.players[key];
-          const games = s.matches || 0;
-          const wins = Math.round(((s.winrate || 0) * games) / 100) + (won ? 1 : 0);
-          s.goals = (s.goals || 0) + p.g;
-          s.assists = (s.assists || 0) + p.a;
-          s.passes = (s.passes || 0) + p.p;
-          s.def = (s.def || 0) + p.pk + p.sl;
-          s.gk = (s.gk || 0) + p.df + p.ct;
-          s.matches = games + 1;
-          s.winrate = Math.round((wins / s.matches) * 100);
+          const d = s.draft || (s.draft = {goals: 0, assists: 0, passes: 0, def: 0, gk: 0, matches: 0, wins: 0});
+          d.goals += p.g;
+          d.assists += p.a;
+          d.passes += p.p;
+          d.def += p.pk + p.sl;
+          d.gk += p.df + p.ct;
+          d.matches += 1;
+          d.wins += won ? 1 : 0;
           if (!s.pos && p.pos) s.pos = p.pos;
         }
       });
@@ -141,7 +142,6 @@ async function draft() {
   }
   if (statsChanged) {
     hub.updated = today;
-    if (!/Draft Tournament/.test(hub._comment)) hub._comment = hub._comment.replace('Play-offs.', 'Play-offs, Draft Tournament.');
     fs.writeFileSync(f('hub.json'), hubSerialize(hub));
   }
 }
