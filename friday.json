@@ -59,7 +59,7 @@
           "hub": "5d2b9120-39a2-4688-ba8c-42c3234b1b94",
           "logo": "logos/t-dingil-city.png",
           "country": "Turkey",
-          "players": "7/7"
+          "players": "6/7"
         },
         {
           "key": "traktora-fc",
@@ -132,6 +132,22 @@
           "logo": "logos/t-gebzespor.webp",
           "country": "",
           "players": "5/7"
+        },
+        {
+          "key": "ostentum-elite",
+          "name": "Ostentum Elite",
+          "hub": "e7980be9-19cb-4c97-a4a7-84a85e7d2f27",
+          "logo": "logos/t-ostentum-elite.webp",
+          "country": "",
+          "players": "7/7"
+        },
+        {
+          "key": "the-byzantines",
+          "name": "The Byzantines",
+          "hub": "dc0b634d-e4fc-4c50-a2dd-e62d1d23f9d5",
+          "logo": "logos/t-the-byzantines.webp",
+          "country": "",
+          "players": "7/7"
         }
       ],
       "bracket": [],
