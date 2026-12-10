@@ -37,10 +37,10 @@
     {"r": 6, "id": "4b9261df-2a19-43cd-bad3-b0e07a9f897a", "at": "2026-12-09T21:00:00+02:00", "home": "mancity",   "away": "ajax",      "hs": null, "as": null},
     {"r": 6, "id": "2de0345c-5b46-4016-a6a7-086474ad3f5f", "at": "2026-12-09T21:00:00+02:00", "home": "real",      "away": "bayern",    "hs": 0, "as": 3},
     {"r": 6, "id": "a00f2cfd-95cc-4f3a-83f1-c36a79e41479", "at": "2026-12-09T21:00:00+02:00", "home": "napoli",    "away": "barcelona", "hs": 4, "as": 5},
-    {"r": 7, "id": "30758ac4-001d-41aa-936d-c44612a6b93b", "at": "2026-12-10T20:00:00+02:00", "home": "inter",     "away": "ajax",      "hs": null, "as": null},
+    {"r": 7, "id": "30758ac4-001d-41aa-936d-c44612a6b93b", "at": "2026-12-10T20:00:00+02:00", "home": "inter",     "away": "ajax",      "hs": 0, "as": 3},
     {"r": 7, "id": "209bd361-c9bd-42e6-ac47-f57371f02cc0", "at": "2026-12-10T20:00:00+02:00", "home": "psg",       "away": "barcelona", "hs": null, "as": null},
-    {"r": 7, "id": "15818f77-4a30-4671-bb26-88222f95ce84", "at": "2026-12-10T20:00:00+02:00", "home": "mancity",   "away": "real",      "hs": null, "as": null},
-    {"r": 7, "id": "3a0b1967-a4a1-4b27-9449-24094ae3845a", "at": "2026-12-10T20:00:00+02:00", "home": "napoli",    "away": "bayern",    "hs": null, "as": null}
+    {"r": 7, "id": "15818f77-4a30-4671-bb26-88222f95ce84", "at": "2026-12-10T20:00:00+02:00", "home": "mancity",   "away": "real",      "hs": 19, "as": 1},
+    {"r": 7, "id": "3a0b1967-a4a1-4b27-9449-24094ae3845a", "at": "2026-12-10T20:00:00+02:00", "home": "napoli",    "away": "bayern",    "hs": 1, "as": 4}
   ],
   "rosters": {
     "ajax":      {"team": "65f9d6b1-7108-435e-ad56-2afae3c3482f", "players": [["Piña",44,"LW"],["floxy",13,"LB"],["vy",19,"RW"],["Ondraaaasek",10,"GK"],["Pawcio",7,"CM"],["Anon",77,"LW"],["Szymeno",7,"CM"],["Weil",1,"GK"]]},

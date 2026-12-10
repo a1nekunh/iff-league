@@ -124,6 +124,14 @@
           "logo": "logos/t-5-dudes-1-goal.webp",
           "country": "",
           "players": "7/7"
+        },
+        {
+          "key": "gebzespor",
+          "name": "Gebzespor",
+          "hub": "b0630384-754a-4c01-b46c-ada47bc277f9",
+          "logo": "logos/t-gebzespor.webp",
+          "country": "",
+          "players": "5/7"
         }
       ],
       "bracket": [],
