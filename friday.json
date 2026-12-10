@@ -1,6 +1,6 @@
 {
   "_comment": "IntlFF | Friday Cup — еженедельный кубок на выбывание (до 16 команд). editions — по одному на пятницу, id = дата (YYYY-MM-DD). teams — зарегистрированные команды (key, name, hub = id команды на Хабе, logo). bracket — раунды сетки, когда она появится: [{name, matches: [[id матча на Хабе или null, дома, в гостях, голы, голы]]}] (ключи команд; null — соперник ещё не известен). winner — ключ победителя.",
-  "updated": "2026-12-09",
+  "updated": "2026-12-10",
   "cup": {
     "name": "Friday Cup",
     "about": "Weekly IFF knockout cup, every Friday. Up to 16 teams, one match per tie: lose once and you are out, the last team standing wins.",
@@ -107,13 +107,21 @@
           "hub": "fa3456d4-f80c-487c-a0fd-9935d0234698",
           "logo": "logos/t-acheron-fc.png",
           "country": "",
-          "players": "6/7"
+          "players": "7/7"
         },
         {
           "key": "fc-dinamo-tbilisi",
           "name": "FC Dinamo Tbilisi",
           "hub": "9a71268b-00ba-4585-9b30-ad39604eab3f",
           "logo": "logos/ml-fc-dinamo-tbilisi.webp",
+          "country": "",
+          "players": "7/7"
+        },
+        {
+          "key": "5-dudes-1-goal",
+          "name": "5 Dudes 1 Goal",
+          "hub": "59258edf-cd17-4818-8e1e-8498738d7c7d",
+          "logo": "logos/t-5-dudes-1-goal.webp",
           "country": "",
           "players": "7/7"
         }

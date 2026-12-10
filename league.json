@@ -1,6 +1,6 @@
 {
   "_comment": "Draft League on Strikers Hub. Times are Kyiv time (UTC+2 in winter). Results: fill hs (home score) and as (away score) after a match is played; null = not played yet. Clubs use the ids from CLUBS in index.html. Rosters are the official Hub squads: name as on the Hub, shirt number, position.",
-  "updated": "2026-12-09",
+  "updated": "2026-12-10",
   "tournament": {
     "id": "310a7516-1fd0-4145-9750-3418a776f4db",
     "name": "Draft Tournament",
@@ -35,7 +35,7 @@
     {"r": 5, "id": "ff495461-2694-424e-b90b-faa4f4eb6bc8", "at": "2026-12-09T20:30:00+02:00", "home": "real",      "away": "barcelona", "hs": 0, "as": 3},
     {"r": 6, "id": "9bdc5930-3aed-450e-96a9-676c0faded96", "at": "2026-12-09T21:00:00+02:00", "home": "psg",       "away": "inter",     "hs": 4, "as": 2},
     {"r": 6, "id": "4b9261df-2a19-43cd-bad3-b0e07a9f897a", "at": "2026-12-09T21:00:00+02:00", "home": "mancity",   "away": "ajax",      "hs": null, "as": null},
-    {"r": 6, "id": "2de0345c-5b46-4016-a6a7-086474ad3f5f", "at": "2026-12-09T21:00:00+02:00", "home": "real",      "away": "bayern",    "hs": null, "as": null},
+    {"r": 6, "id": "2de0345c-5b46-4016-a6a7-086474ad3f5f", "at": "2026-12-09T21:00:00+02:00", "home": "real",      "away": "bayern",    "hs": 0, "as": 3},
     {"r": 6, "id": "a00f2cfd-95cc-4f3a-83f1-c36a79e41479", "at": "2026-12-09T21:00:00+02:00", "home": "napoli",    "away": "barcelona", "hs": 4, "as": 5},
     {"r": 7, "id": "30758ac4-001d-41aa-936d-c44612a6b93b", "at": "2026-12-10T20:00:00+02:00", "home": "inter",     "away": "ajax",      "hs": null, "as": null},
     {"r": 7, "id": "209bd361-c9bd-42e6-ac47-f57371f02cc0", "at": "2026-12-10T20:00:00+02:00", "home": "psg",       "away": "barcelona", "hs": null, "as": null},
