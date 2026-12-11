@@ -280,7 +280,7 @@ img.mlg.im.lg{width:104px;height:104px;padding:8px;border-radius:2px}
 .tchip small{color:var(--mut);font-size:1rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
 /* Friday Cup */
-.bracket{display:grid;grid-template-columns:repeat(4,minmax(200px,1fr));gap:14px;overflow-x:auto;padding-bottom:6px}
+.bracket{display:grid;grid-template-columns:repeat(var(--rounds,4),minmax(200px,1fr));gap:14px;overflow-x:auto;padding-bottom:6px}
 .bcol{display:flex;flex-direction:column;min-width:200px}
 .bh{font-size:1.0625rem;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);font-weight:700;margin-bottom:8px}
 .bms{display:flex;flex-direction:column;justify-content:space-around;flex:1;gap:10px}
@@ -1495,7 +1495,7 @@ function bracketHtml(e) {
   let rounds = e.bracket || [];
   const drawn = rounds.length > 0;
   if (!drawn) { rounds = []; for (let n = (FC.cup.maxTeams || 16) / 2; n >= 1; n /= 2) rounds.push({name: FR[Math.log2(n)] || 'Round', matches: Array.from({length: n}, () => [null, null, null, null, null])}); }
-  return `<div class="bracket ${drawn ? '' : 'empty'}">${rounds.map(r => `<div class="bcol"><div class="bh">${esc(r.name)}</div><div class="bms">
+  return `<div class="bracket ${drawn ? '' : 'empty'}" style="--rounds:${rounds.length}">${rounds.map(r => `<div class="bcol"><div class="bh">${esc(r.name)}</div><div class="bms">
     ${r.matches.map(([id, h, a, hs, as]) => { const th = team(h), ta = team(a), done = hs != null && as != null;
       const row = (t, k, s, win) => `<div class="bt ${win ? 'w' : ''}">${flogo(t)}<span>${t ? esc(t.name) : k ? esc(k) : 'TBD'}</span><b>${done ? esc(s) : ''}</b></div>`;
       const inner = row(th, h, hs, done && +hs > +as) + row(ta, a, as, done && +as > +hs);
@@ -1515,7 +1515,7 @@ function fridayPage(id) {
       <div class="stats">
         <div class="stat"><b class="fst ${sk}">${esc(st)}</b><span>${sk === 'open' ? 'closes ' + esc(localDay(e.regCloses)) + ', ' + esc(localTime(e.regCloses)) : 'status'}</span></div>
         <div class="stat"><b>${esc(localDay(e.start))}</b><span>Kick-off ${esc(localTime(e.start))} · ${esc(TZL)}</span></div>
-        <div class="stat"><b>${n} / ${c.maxTeams}</b><span>Teams registered${n < c.minTeams && !e.bracket?.length ? ` · needs ${c.minTeams - n} more to start` : ''}</span></div>
+        <div class="stat"><b>${n} / ${Math.max(n, c.maxTeams)}</b><span>Teams registered${n < c.minTeams && !e.bracket?.length ? ` · needs ${c.minTeams - n} more to start` : ''}</span></div>
         <div class="stat"><b>${esc(c.prize)}</b><span>Prize</span></div>
       </div>
     </div></div>
