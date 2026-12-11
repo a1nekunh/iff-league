@@ -43,7 +43,7 @@
           "hub": "97aae081-997a-4d9b-bf2a-199957cf5c17",
           "logo": "logos/t-ajax-football-club.webp",
           "country": "Turkey",
-          "players": "7/7"
+          "players": "6/7"
         },
         {
           "key": "gaychester-city",
@@ -99,7 +99,7 @@
           "hub": "bd5cd2fe-7b60-4f4e-a57e-3ca0c52fdb91",
           "logo": "logos/t-dynanmo-pierdonsk.webp",
           "country": "",
-          "players": "7/7"
+          "players": "6/7"
         },
         {
           "key": "acheron-fc",
@@ -131,7 +131,7 @@
           "hub": "b0630384-754a-4c01-b46c-ada47bc277f9",
           "logo": "logos/t-gebzespor.webp",
           "country": "",
-          "players": "5/7"
+          "players": "6/7"
         },
         {
           "key": "ostentum-elite",
@@ -167,32 +167,143 @@
         }
       ],
       "bracket": [
-        {"name": "Play-in", "matches": [
-          ["f87e8dd6-4c5c-40e3-8a6e-d08ae6129645", "dingil-city", "werder-veremem", 6, 5]
-        ]},
-        {"name": "Round of 16", "matches": [
-          ["e65ea7ac-a4fa-42f5-af1a-62b328b43db9", "gebzespor", "zwariofc", 0, 10],
-          ["451edd79-4844-4113-b9ce-9f10a4450491", "leicester-city-fc", "gaychester-city", 2, 1],
-          ["b9d3295b-aea5-4156-b485-0b7e16533c12", "deodorant-sc", "ajax-football-club", 1, 8],
-          ["df28f180-8f1c-4004-b271-7a66fecdc2a9", "fc-aero", "traktora-fc", 2, 7],
-          ["a99f92b7-14dc-4759-87ec-caf26f85c0ed", "acheron-fc", "castrum", 3, 0],
-          ["f799ca84-0851-4c64-9cf5-9877a31fb5d2", "fc-dinamo-tbilisi", "5-dudes-1-goal", 4, 2],
-          ["a679f51b-6c66-4bb6-bac1-c41f00d9e2de", "the-byzantines", "ostentum-elite", 2, 6],
-          ["58120ab2-3731-4d16-b485-5a42532da074", "dynanmo-pierdonsk", "dingil-city", 5, 17]
-        ]},
-        {"name": "Quarter-finals", "matches": [
-          ["1ad305be-a092-45dc-82d6-4a5577aa0967", "zwariofc", "leicester-city-fc", 2, 3],
-          ["a83b532b-8deb-4d5a-b019-496ae6666c51", "ajax-football-club", "traktora-fc", 1, 3],
-          ["68e18f54-d646-427a-a8af-468b329acf87", "acheron-fc", "fc-dinamo-tbilisi", 5, 1],
-          ["59f6826e-7af4-4ea3-8e56-b335860db398", "ostentum-elite", "dingil-city", 7, 2]
-        ]},
-        {"name": "Semi-finals", "matches": [
-          ["aed8b691-2433-41da-b447-5685a95b7e48", "leicester-city-fc", "traktora-fc", 2, 1],
-          ["a32df41f-25d7-406f-b95e-1edee1f04ed7", "acheron-fc", "ostentum-elite", 2, 5]
-        ]},
-        {"name": "Final", "matches": [
-          ["47858f27-974a-4f69-8ee8-c163f4903598", "leicester-city-fc", "ostentum-elite", null, null]
-        ]}
+        {
+          "name": "Play-in",
+          "matches": [
+            [
+              "f87e8dd6-4c5c-40e3-8a6e-d08ae6129645",
+              "dingil-city",
+              "werder-veremem",
+              6,
+              5
+            ]
+          ]
+        },
+        {
+          "name": "Round of 16",
+          "matches": [
+            [
+              "e65ea7ac-a4fa-42f5-af1a-62b328b43db9",
+              "gebzespor",
+              "zwariofc",
+              0,
+              10
+            ],
+            [
+              "451edd79-4844-4113-b9ce-9f10a4450491",
+              "leicester-city-fc",
+              "gaychester-city",
+              2,
+              1
+            ],
+            [
+              "b9d3295b-aea5-4156-b485-0b7e16533c12",
+              "deodorant-sc",
+              "ajax-football-club",
+              1,
+              8
+            ],
+            [
+              "df28f180-8f1c-4004-b271-7a66fecdc2a9",
+              "fc-aero",
+              "traktora-fc",
+              2,
+              7
+            ],
+            [
+              "a99f92b7-14dc-4759-87ec-caf26f85c0ed",
+              "acheron-fc",
+              "castrum",
+              3,
+              0
+            ],
+            [
+              "f799ca84-0851-4c64-9cf5-9877a31fb5d2",
+              "fc-dinamo-tbilisi",
+              "5-dudes-1-goal",
+              4,
+              2
+            ],
+            [
+              "a679f51b-6c66-4bb6-bac1-c41f00d9e2de",
+              "the-byzantines",
+              "ostentum-elite",
+              2,
+              6
+            ],
+            [
+              "58120ab2-3731-4d16-b485-5a42532da074",
+              "dynanmo-pierdonsk",
+              "dingil-city",
+              5,
+              17
+            ]
+          ]
+        },
+        {
+          "name": "Quarter-finals",
+          "matches": [
+            [
+              "1ad305be-a092-45dc-82d6-4a5577aa0967",
+              "zwariofc",
+              "leicester-city-fc",
+              2,
+              3
+            ],
+            [
+              "a83b532b-8deb-4d5a-b019-496ae6666c51",
+              "ajax-football-club",
+              "traktora-fc",
+              1,
+              3
+            ],
+            [
+              "68e18f54-d646-427a-a8af-468b329acf87",
+              "acheron-fc",
+              "fc-dinamo-tbilisi",
+              5,
+              1
+            ],
+            [
+              "59f6826e-7af4-4ea3-8e56-b335860db398",
+              "ostentum-elite",
+              "dingil-city",
+              7,
+              2
+            ]
+          ]
+        },
+        {
+          "name": "Semi-finals",
+          "matches": [
+            [
+              "aed8b691-2433-41da-b447-5685a95b7e48",
+              "leicester-city-fc",
+              "traktora-fc",
+              2,
+              1
+            ],
+            [
+              "a32df41f-25d7-406f-b95e-1edee1f04ed7",
+              "acheron-fc",
+              "ostentum-elite",
+              2,
+              5
+            ]
+          ]
+        },
+        {
+          "name": "Final",
+          "matches": [
+            [
+              "47858f27-974a-4f69-8ee8-c163f4903598",
+              "leicester-city-fc",
+              "ostentum-elite",
+              null,
+              null
+            ]
+          ]
+        }
       ],
       "winner": null
     }
