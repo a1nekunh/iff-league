@@ -43,7 +43,7 @@
           "hub": "97aae081-997a-4d9b-bf2a-199957cf5c17",
           "logo": "logos/t-ajax-football-club.webp",
           "country": "Turkey",
-          "players": "6/7"
+          "players": "5/7"
         },
         {
           "key": "gaychester-city",
@@ -51,7 +51,7 @@
           "hub": "335e107c-cdac-440c-a26b-23a23e841745",
           "logo": "logos/t-gaychester-city.webp",
           "country": "Bosnia and Herzegovina",
-          "players": "5/7"
+          "players": "6/7"
         },
         {
           "key": "dingil-city",
@@ -59,7 +59,7 @@
           "hub": "5d2b9120-39a2-4688-ba8c-42c3234b1b94",
           "logo": "logos/t-dingil-city.png",
           "country": "Turkey",
-          "players": "7/7"
+          "players": "6/7"
         },
         {
           "key": "traktora-fc",
@@ -148,6 +148,14 @@
           "logo": "logos/t-the-byzantines.webp",
           "country": "",
           "players": "6/7"
+        },
+        {
+          "key": "deodorant-sc",
+          "name": "Deodorant SC",
+          "hub": "b4b92b97-10dc-4350-bd59-f07df648f7bb",
+          "logo": "logos/t-deodorant-sc.webp",
+          "country": "",
+          "players": "5/7"
         }
       ],
       "bracket": [],
