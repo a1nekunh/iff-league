@@ -11,9 +11,9 @@
     "champion": null,
     "format": "League — single round-robin, every team plays every other team once",
     "points": "3 for a win, 1 for a draw, 0 for a loss. Goal difference breaks ties.",
-    "settings": ["5v5", "10 min", "Oddshot Stadium", "Single round-robin", "Golden goal off", "Steam"],
+    "settings": ["5v5","10 min","Oddshot Stadium","Single round-robin","Golden goal off","Steam"],
     "prize": "Hub title and respect",
-    "staff": ["Aine", "aiku"],
+    "staff": ["Aine","aiku"],
     "start": "2026-12-13T20:00:00+02:00"
   },
   "teams": [
@@ -126,10 +126,10 @@
     ["zen","fromel_","the-byzantines","CM",2,0,0,0,0,22,0,0,5.7,null],
     ["Final Breath","fuel3777","traktora-fc","RW",2,2,0,8,1,19,1,0,8.85,null],
     ["WEREN0I.","_karma_09","traktora-fc","CM",2,2,0,4,2,25,0,0,8,null],
-    ["обладатель сифилиса","freshik0866","traktora-fc","LB",2,2,0,0,1,25,0,0,7,null],
     ["Aine","a1nebased","traktora-fc","GK",2,2,0,0,0,19,0,9,7.5,null],
     ["m1ntyy","m11ntyy","traktora-fc","CM",2,2,0,0,8,24,0,0,8,null],
     ["Schwapp","schwapp","traktora-fc","CB",1,1,0,0,0,4,0,0,6.6,null],
+    ["обладатель сифилиса","freshik0866","traktora-fc","LB",2,2,0,0,1,25,0,0,7,null],
     ["aisein","aiseinw7","werder-veremem","CB",2,2,0,3,1,25,0,0,7.6,null],
     ["Selahattinnn","seloriel","werder-veremem","CM",2,2,0,3,1,17,0,0,7.45,null],
     ["vy","kanyebesttt","werder-veremem","RW",2,2,0,3,5,23,0,0,8.15,null],
