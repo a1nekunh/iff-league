@@ -912,7 +912,7 @@ function leagueClubs() {
       const sn = C.seasons.find(s => s.id === Ms.season)?.name || '';
       out.push(`<section><div class="sh"><h3>${esc(C.name)} clubs</h3><span class="muted">${esc(sn)} · ${Ms.table.length} clubs</span></div>
         <div class="clubs">${Ms.table.map(([k, p, w, d, l, gf, ga, pts], i) => { const t = Ms.T[k] || {key: k, name: k, color: '#334155'};
-          const n = new Set(Ms.rows.filter(x => x.team === k).map(x => (x.user || x.name).toLowerCase())).size;
+          const n = t.roster?.length || new Set(Ms.rows.filter(x => x.team === k).map(x => (x.user || x.name).toLowerCase())).size;
           return `<a class="club" href="#/${c}/${esc(Ms.season)}/${esc(k)}" style="--tc:${esc(t.color)};--c1:${esc(t.color)};--c2:${esc(t.color)}">
             <div class="top">${mlogo(t, 'md')}
               <div><h4>${esc(t.name)}${k === Ms.tournament?.champion ? ' 🏆' : ''}</h4><div class="cap">${t.disbanded ? 'Disbanded' : 'Captain: ' + esc(t.captain || '—')}</div></div></div>
@@ -1146,7 +1146,13 @@ function masterPage() {
 function masterTeamPage(k) {
   if (!M || !M.T[k]) return `<div class="wrap"><p class="empty">No such team. <a href="#/${MC}">${esc(COMPS[MC].name)}</a></p></div>`;
   const t = M.T[k], d = draftMap(), i = M.table.findIndex(r => r[0] === k), [, p, w, dr, l, gf, ga, pts] = M.table[i];
-  const squad = M.rows.filter(x => x.team === k).sort((a, b) => b.apps - a.apps || b.goals - a.goals);
+  // Состав: заявка команды на Хабе (roster) + все, кто играл за неё в сезоне; заявленные, но не игравшие — с прочерками
+  const same = (a, b) => a.user && b.user ? a.user.toLowerCase() === b.user.toLowerCase() : a.name.toLowerCase() === b.name.toLowerCase();
+  const reg = (t.roster || []).map(([name, user, pos]) => ({name, user, pos}));
+  const used = M.rows.filter(x => x.team === k).map(x => ({...x, reg: reg.some(r => same(r, x))}));
+  const squad = [...used, ...reg.filter(r => !used.some(x => same(r, x))).map(r => ({...r, reg: true, apps: 0, num: null}))]
+    .sort((a, b) => b.apps - a.apps || (b.goals || 0) - (a.goals || 0) || a.name.localeCompare(b.name, 'en', {sensitivity: 'base'}));
+  const dash = (x, v) => x.apps ? v : '<span class="muted">—</span>';
   return `<div class="wrap"><section>
     <div class="chead" style="--tc:${esc(t.color)}">${mlogo(t, 'lg')}
       <div><div class="muted"><a href="#/${MC}/${esc(M.season)}" style="color:var(--hot)">${esc(COMPS[MC].name)} · ${esc(SEASONS.find(s => s.id === M.season)?.name || '')}</a>${t.country ? ' · ' + esc(t.country) : ''}</div><h1>${esc(t.name)}${k === M.tournament.champion ? ' 🏆' : ''}</h1>
@@ -1155,16 +1161,16 @@ function masterTeamPage(k) {
       <div class="nums"><div><b>#${i + 1}</b><span>Place</span></div><div><b>${pts}</b><span>Points</span></div>
         <div><b>${w}-${dr}-${l}</b><span>W-D-L</span></div><div><b>${gf}:${ga}</b><span>Goals</span></div></div>
     </div></section>
-    <section><div class="sh"><h3>Season squad</h3><span class="muted">everyone who played for ${esc(t.name)}</span></div>
+    <section><div class="sh"><h3>Season squad</h3><span class="muted">${reg.length ? `${reg.length} registered on Strikers Hub · ${used.length} played` : `everyone who played for ${esc(t.name)}`}</span></div>
       <div class="tw"><table class="ms"><thead><tr><th class="r" style="width:50px">#</th><th>Player</th><th>Pos</th><th class="r">Apps</th><th class="r">W</th><th class="r">G</th><th class="r">A</th><th class="r">Pas</th><th class="r">Def</th><th class="r">Sav</th><th class="r">Rtg</th></tr></thead><tbody>
       ${squad.map(x => { const dp = linkOf(d, x);
         return `<tr ${dp ? `class="click" data-p="${esc(dp.id)}" title="Open Draft League card"` : ''}><td class="r"><b>${x.num != null ? esc(x.num) : '—'}</b></td>
-        <td><span class="pn">${pava(x, dp)}<span><b>${esc(x.name)}</b>${dp ? ' <span class="badge">Draft</span>' : ''}${x.user ? `<small>@${esc(x.user)}</small>` : ''}</span></span></td>
-        <td>${esc(x.pos)}</td><td class="r">${x.apps}</td><td class="r">${x.w}</td><td class="r"><b>${x.goals}</b></td><td class="r">${x.assists}</td><td class="r">${x.passes}</td><td class="r">${x.def}</td><td class="r">${x.saves || ''}</td><td class="r">${rt(x.rating)}</td></tr>`; }).join('')}
+        <td><span class="pn">${pava(x, dp)}<span><b>${esc(x.name)}</b>${dp ? ' <span class="badge">Draft</span>' : ''}${reg.length && !x.reg ? ' <span class="badge" title="Played this season, not in the current Hub roster">left</span>' : ''}${x.user ? `<small>@${esc(x.user)}</small>` : ''}</span></span></td>
+        <td>${esc(x.pos || '—')}</td><td class="r">${x.apps}</td><td class="r">${dash(x, x.w)}</td><td class="r"><b>${dash(x, x.goals)}</b></td><td class="r">${dash(x, x.assists)}</td><td class="r">${dash(x, x.passes)}</td><td class="r">${dash(x, x.def)}</td><td class="r">${x.saves || ''}</td><td class="r">${dash(x, x.apps ? rt(x.rating) : '')}</td></tr>`; }).join('')}
       </tbody></table></div></section>
     <section><div class="sh"><h3>Matches</h3><span class="muted">${esc(TZL)} · click a match to open it on Strikers Hub</span></div><div class="box res mlist">${M.matches.filter(m => m.home === k || m.away === k).sort((a, b) => a.r - b.r)
         .map(m => `<div class="rrow"><span class="muted">Round ${m.r} · ${esc(localDay(m.at))} · ${esc(localTime(m.at))}</span>${mfix(m)}</div>`).join('')}</div></section>
-    <section><div class="sh"><h3>Final table</h3></div>${mtableHtml(k)}</section></div>`;
+    <section><div class="sh"><h3>${M.tournament.champion ? 'Final table' : 'Table'}</h3></div>${mtableHtml(k)}</section></div>`;
 }
 
 // ---- Главная: все турниры, все команды, лучшие игроки федерации ----
@@ -1567,6 +1573,8 @@ function leagueTeams() {
       const grp = C.name;
       for (const t of M.teams || []) teams.push({id: c + '/' + M.season + '/' + t.key, name: t.name, grp});
       for (const r of M.rows) for (const n of [r.name, r.user]) if (n) (by[String(n).toLowerCase()] ||= new Set()).add(c + '/' + M.season + '/' + r.team);
+      // заявка на Хабе: кто ещё не играл, тоже в команде
+      for (const t of M.teams || []) for (const [n, u] of t.roster || []) for (const x of [n, u]) if (x) (by[String(x).toLowerCase()] ||= new Set()).add(c + '/' + M.season + '/' + t.key);
     }
   }
   return {teams, by};

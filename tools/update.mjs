@@ -272,6 +272,36 @@ async function hubTable(tid) {
   }));
 }
 
+// Teams tab: each team's roster from its "view roster" window, by the team's Hub id
+async function hubRosters(tid) {
+  const ok = await open(`${HUB}/tournaments/${tid}?tab=teams`, () => document.querySelectorAll('main button[title="Посмотреть состав"], main button[title="View roster"]').length > 1, 35000);
+  if (!ok) { log(`rosters ${tid}: teams page did not load`); return null; }
+  await sleep(1000);
+  return page.evaluate(async () => {
+    const sleep = ms => new Promise(r => setTimeout(r, ms));
+    const box = () => { const h = [...document.querySelectorAll('div, span, h2, h3')].find(e => /^(Состав|Roster) /.test(e.innerText?.trim() || '') && e.children.length === 0);
+      let b = h; while (b && !b.querySelector('a[href^="/profile/"]')) b = b.parentElement; return b; };
+    const out = {};
+    for (const btn of [...document.querySelectorAll('main button[title="Посмотреть состав"], main button[title="View roster"]')]) {
+      const img = btn.parentElement.querySelector('img[alt$=" logo"]');
+      const hub = img ? (img.src.match(/team-avatars\/([\w-]+)\//) || [])[1] : null;
+      btn.click();
+      let b = null; for (let i = 0; i < 20 && !(b = box()); i++) await sleep(250);
+      if (!b || !hub) continue;
+      await sleep(400);
+      out[hub] = [...b.querySelectorAll('a[href^="/profile/"]')].map(a => {
+        const av = a.querySelector('img[alt$="avatar"]'), t = a.innerText.split('\n').map(s => s.trim()).filter(Boolean);
+        if (!av && t.length > 1 && t[0].length <= 2) t.shift();   // без аватара сначала идёт буква-заглушка
+        return [t[0] || '', av ? av.alt.replace(/'s avatar$/, '') : '', t[1] || '', a.getAttribute('href').split('/').pop()];
+      }).filter(r => r[0]);
+      const close = [...b.querySelectorAll('button')].find(x => x.querySelector('svg.lucide-x') || /close|закрыть/i.test(x.getAttribute('aria-label') || ''));
+      if (close) close.click(); else document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+      await sleep(500);
+    }
+    return out;
+  });
+}
+
 function leagueSerialize(j) {
   const J = JSON.stringify, big = ['teams', 'table', 'matches', 'players'];
   const head = Object.entries(j).filter(([k]) => !big.includes(k)).map(([k, v]) => k === 'tournament' && v
@@ -345,6 +375,13 @@ async function leagues() {
       const nt = tb.map(x => [byHub[x.hub], ...x.n, x.pts, x.form]);
       if (JSON.stringify(nt) !== JSON.stringify(L.table)) { L.table = nt; changed = true; log(`${file}: table updated`); }
     } else log(`${file}: table page did not load or did not match, kept`);
+    // заявки команд (Teams → иконка состава): ник, ник на Хабе, позиция, id профиля
+    const ros = await hubRosters(tid);
+    for (const t of L.teams) {
+      const nr = ros?.[t.hub];
+      if (!nr || !nr.length || JSON.stringify(nr) === JSON.stringify(t.roster)) continue;
+      t.roster = nr; changed = true; log(`${file}: roster of ${t.name} — ${nr.length} players`);
+    }
     // игроки сезона — заново из статистики матчей, когда она есть по каждому матчу со статистикой
     if (L.matches.every(m => m[7] !== 1 || ms[m[1]])) {
       const np = seasonPlayers(L, ms, L.players || []);
