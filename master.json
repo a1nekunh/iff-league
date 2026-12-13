@@ -1,7 +1,7 @@
 {
   "_comment": "Master League (IFF Division A, regular season) from Strikers Hub. Times are Kyiv time. matches: [round, Hub match id, time, home, away, home goals, away goals, 1 = has player stats / 0 = technical result]. players (one row per player per team, summed from each match's Player Statistics): [name, Hub user, team, main position, apps, wins, draws, goals, assists, passes, defence (successful tackles + slides), saves (deflects + catches), average rating, shirt number]. table = official Hub standings (technical results included).",
   "updated": "2026-12-08",
-  "seasons": [{"id": "s1", "name": "Season 1"}, {"id": "s2", "name": "Season 2", "file": "master-s2.json", "soon": true, "note": "The second season of the Master League is being prepared. Teams, schedule and stats will appear here as soon as it starts on Strikers Hub."}],
+  "seasons": [{"id": "s1", "name": "Season 1"}, {"id": "s2", "name": "Season 2", "file": "master-s2.json"}],
   "tournament": {
     "id": "e610c938-2588-4c99-bff7-e92ac21a8c98",
     "name": "Master League",

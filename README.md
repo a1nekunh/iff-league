@@ -27,16 +27,17 @@
 - `table` — официальная таблица с Хаба (с техническими победами).
 - `matches` — 56 матчей: `[тур, id матча, время, дома, в гостях, голы дома, голы в гостях, 1 = есть статистика / 0 = техническое 3:0]`.
 - `players` — строка на игрока в каждой команде, сумма Player Statistics всех матчей: `[ник, ник на Хабе, команда, позиция, игры, победы, ничьи, голы, передачи, пасы, отборы, сейвы, средний рейтинг, номер]`.
-- `seasons` — плашка сезонов S1/S2. Сезон 1 — сам `master.json`. Чтобы запустить сезон 2: положить `master-s2.json` в том же формате и убрать у него `"soon": true` — по умолчанию откроется последний готовый сезон.
+- `seasons` — плашка сезонов S1/S2. Сезон 1 — сам `master.json`, сезон 2 — `master-s2.json` (https://thestrikershub.com/tournaments/d5ea8f22-5a18-4f4b-84cf-e57361c33ec5, идёт). Несыгранный матч: голы и последнее поле `null`. Будущий сезон можно добавить с `"soon": true` — будет заглушка; по умолчанию открывается последний готовый сезон.
 - Адреса: `#/master` (последний сезон), `#/master/s1`, `#/master/s2`, команда — `#/master/s1/<key>` (старые `#/master/<key>` тоже работают).
 - Страница: таблица, лидеры, полная сортируемая статистика, все туры, страницы команд. Игроки, которые есть в драфте, открывают свою карточку (тег Draft).
 
-## Excellence League (`excellence.json` + `excellence-b.json`, страница `#/excellence`)
+## Excellence League (`excellence.json` + `excellence-b.json` + `excellence-s2.json`, страница `#/excellence`)
 Второй по силе дивизион IFF, две группы; победитель группы выходит в Master League, 2–5 места — стыки за повышение.
 - Group A: https://thestrikershub.com/tournaments/b288e3a6-176b-45c8-a2b9-f4fe7b029a98 (победитель Traktora B) — данные в `excellence.json`, там же список групп (`seasons`).
 - Group B: https://thestrikershub.com/tournaments/cfb5570e-d9be-4606-a0c8-50d61b056c85 (победитель Ajax Football Club) — `excellence-b.json`.
 - Формат файлов как у `master.json`; в `matches` последнее поле `2` = обоюдное техническое поражение (DF–DF). В `teams` есть и расформированные/заменённые команды, которые играли матчи (Hyperion-FC, FC UFO AKADEMIA), в `table` — только официальная восьмёрка.
-- Адреса: `#/excellence` (Group A), `#/excellence/b`, команда — `#/excellence/a/<key>`. Код страницы общий с Master League (`COMPS` в `index.html`).
+- Season 2 (одна лига из 12 команд, два круга): https://thestrikershub.com/tournaments/821a3b6e-2fc2-4a38-9f89-ffe01a4b742b — `excellence-s2.json`.
+- Адреса: `#/excellence` (последний сезон — S2), `#/excellence/a`, `#/excellence/b`, `#/excellence/s2`, команда — `#/excellence/s2/<key>`. Код страницы общий с Master League (`COMPS` в `index.html`). Клубы и фильтр на странице игроков берут текущие сезоны обеих лиг.
 
 ## Friday Cup (`friday.json`, страница `#/friday`)
 Еженедельный кубок на выбывание, до 16 команд (минимум 8). Вместо сезонов — плашка с датами: каждая пятница — запись в `editions` с `id` = дата (`#/friday/2026-12-11`).

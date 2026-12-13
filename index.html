@@ -617,7 +617,7 @@ async function loadLeague() {
 // Плашка вкладок (seasons) — сезоны у Master League, группы у Excellence League.
 const COMPS = {
   master: {file: 'master.json', name: 'Master League', last: true, seasons: [], ms: {}},
-  excellence: {file: 'excellence.json', name: 'Excellence League', last: false, seasons: [], ms: {}},
+  excellence: {file: 'excellence.json', name: 'Excellence League', last: true, seasons: [], ms: {}},
 };
 let MC = 'master';     // соревнование, которое сейчас показываем
 let M = null;          // сезон / группа, которые сейчас показываем
@@ -651,7 +651,7 @@ async function loadFriday() {
 // Ближайший ещё не сыгранный кубок, иначе последний
 const fcNext = () => { const e = [...(FC?.editions || [])].sort((a, b) => new Date(a.start) - new Date(b.start));
   return e.find(x => !x.winner && new Date(x.start).getTime() + 6 * 3600e3 > Date.now()) || e.at(-1); };
-// По умолчанию: у Master League — последний готовый сезон, у групп — первая
+// По умолчанию — последний готовый сезон (у Excellence League S1 — две группы, S2 — одна лига)
 const defSeason = () => (COMPS[MC].last ? [...SEASONS].reverse() : SEASONS).find(s => MS[s.id])?.id || SEASONS[0]?.id;
 const compDefault = c => { const C = COMPS[c]; return C.ms[(C.last ? [...C.seasons].reverse() : C.seasons).find(s => C.ms[s.id])?.id] || null; };
 function parseMaster(j, season) {
@@ -903,14 +903,14 @@ function clubsPage() {
     <div class="clubs">${S.clubs.map(clubCard).join('')}</div></section>
     ${leagueClubs()}</div>`;
 }
-// Клубы регулярного сезона: Master League (текущий сезон) и группы Excellence League, по местам в таблице
+// Клубы регулярного сезона: Master League и Excellence League (текущие сезоны), по местам в таблице
 function leagueClubs() {
   const out = [];
   for (const [c, C] of Object.entries(COMPS)) {
-    for (const Ms of c === 'master' ? [compDefault(c)] : Object.values(C.ms)) {
+    for (const Ms of [compDefault(c)]) {
       if (!Ms?.table?.length) continue;
       const sn = C.seasons.find(s => s.id === Ms.season)?.name || '';
-      out.push(`<section><div class="sh"><h3>${esc(C.name)}${c === 'master' ? '' : ' · ' + esc(sn)} clubs</h3><span class="muted">${c === 'master' ? esc(sn) + ' · ' : ''}${Ms.table.length} clubs</span></div>
+      out.push(`<section><div class="sh"><h3>${esc(C.name)} clubs</h3><span class="muted">${esc(sn)} · ${Ms.table.length} clubs</span></div>
         <div class="clubs">${Ms.table.map(([k, p, w, d, l, gf, ga, pts], i) => { const t = Ms.T[k] || {key: k, name: k, color: '#334155'};
           const n = new Set(Ms.rows.filter(x => x.team === k).map(x => (x.user || x.name).toLowerCase())).size;
           return `<a class="club" href="#/${c}/${esc(Ms.season)}/${esc(k)}" style="--tc:${esc(t.color)};--c1:${esc(t.color)};--c2:${esc(t.color)}">
@@ -1000,7 +1000,11 @@ const mf = {key: '', team: '', sort: 'goals', dir: -1};
 const MCOLS = [['name', 'Player'], ['pos', 'Pos'], ['apps', 'Apps'], ['w', 'W'], ['goals', 'G'], ['assists', 'A'], ['ga', 'G+A'], ['passes', 'Pas'], ['def', 'Def'], ['saves', 'Sav'], ['rating', 'Rtg']];
 
 function mfix(mt) {
-  const h = MT(mt.home), a = MT(mt.away), win = mt.hs > mt.as ? 'h' : mt.hs < mt.as ? 'a' : '';
+  const h = MT(mt.home), a = MT(mt.away);
+  if (!played(mt)) return `<a class="fx" href="${esc(matchUrl(mt))}" target="_blank" rel="noopener" title="Not played yet · open on Strikers Hub">
+    <span class="tm h"><abbr title="${esc(h.name)}">${esc(tcode(h.name))}</abbr>${mlogo(h)}</span><span class="sc">${esc(localTime(mt.at))}<small>${esc(localDay(mt.at))}</small></span>
+    <span class="tm a">${mlogo(a)}<abbr title="${esc(a.name)}">${esc(tcode(a.name))}</abbr></span></a>`;
+  const win = mt.hs > mt.as ? 'h' : mt.hs < mt.as ? 'a' : '';
   return `<a class="fx done" href="${esc(matchUrl(mt))}" target="_blank" rel="noopener" title="${mt.df ? 'Both teams forfeited' : mt.tech ? 'Technical result (no game played)' : 'Open on Strikers Hub'}">
     <span class="tm h ${win === 'h' ? 'w' : ''}"><abbr title="${esc(h.name)}">${esc(tcode(h.name))}</abbr>${mlogo(h)}</span>
     <span class="sc ${mt.tech || mt.df ? 'tech' : ''}">${mt.df ? 'DF : DF<small>both forfeited</small>' : `${esc(mt.hs)} : ${esc(mt.as)}${mt.tech ? '<small>tech.</small>' : ''}`}</span>
@@ -1084,8 +1088,9 @@ function bindMaster() {
 
 function masterPage() {
   if (!M) return `<div class="wrap"><p class="empty">No data for this competition yet.</p></div>`;
-  const t = M.tournament, d = draftMap(), champ = MT(t.champion);
-  const goals = M.matches.reduce((s, m) => s + m.hs + m.as, 0);
+  const t = M.tournament, d = draftMap(), champ = t.champion ? MT(t.champion) : null, done = !t.champion ? 0 : 1;
+  const pm = M.matches.filter(played), goals = pm.reduce((s, m) => s + m.hs + m.as, 0), maxApps = Math.max(0, ...M.P.map(x => x.apps)), minApps = Math.min(5, Math.max(1, Math.ceil(maxApps / 2)));
+  const next = M.matches.filter(m => !played(m)).sort((a, b) => new Date(a.at) - new Date(b.at))[0], lt = M.table[0] ? MT(M.table[0][0]) : null;
   const by = (k, f = () => true) => M.P.filter(f).sort((a, b) => b[k] - a[k] || a.name.localeCompare(b.name, 'en', {sensitivity: 'base'}));
   const lead = k => { const l = by(k); return l.filter(x => x[k] === l[0][k]); };
   const names = l => l.map(x => esc(x.name)).join(', ');
@@ -1096,10 +1101,11 @@ function masterPage() {
       <h1 class="gold">${esc(t.name)}</h1>
       <p>${esc(t.about)} ${esc(SEASONS.find(s => s.id === M.season)?.name || 'Regular season')} · ${M.table.length} teams · ${esc(t.status.toLowerCase())}.</p></div></div>
       ${seasonBar(M.season)}
-      <div class="champ">${mlogo(champ, 'md')}<div><div class="muted" style="font-size:1.0625rem;text-transform:uppercase;letter-spacing:.08em">${esc(t.championLabel || 'Champion')} 🏆</div><b>${esc(champ.name)}</b></div></div>
+      ${champ ? `<div class="champ">${mlogo(champ, 'md')}<div><div class="muted" style="font-size:1.0625rem;text-transform:uppercase;letter-spacing:.08em">${esc(t.championLabel || 'Champion')} 🏆</div><b>${esc(champ.name)}</b></div></div>`
+        : lt && pm.length ? `<div class="champ">${mlogo(lt, 'md')}<div><div class="muted" style="font-size:1.0625rem;text-transform:uppercase;letter-spacing:.08em">Leader · after ${pm.length} of ${M.matches.length} matches</div><b>${esc(lt.name)}</b>${next ? `<div class="muted">Next match ${esc(localDay(next.at))}, ${esc(localTime(next.at))} ${esc(TZL)}</div>` : ''}</div></div>` : ''}
       <div class="stats">
-        <div class="stat"><b>${M.matches.length}</b><span>Matches · ${Math.max(...M.matches.map(m => m.r))} rounds</span></div>
-        <div class="stat"><b>${goals}</b><span>Goals · ${(goals / M.matches.length).toFixed(1)} per match</span></div>
+        <div class="stat"><b>${pm.length === M.matches.length ? M.matches.length : pm.length + ' / ' + M.matches.length}</b><span>Matches${pm.length === M.matches.length ? '' : ' played'} · ${Math.max(...M.matches.map(m => m.r))} rounds</span></div>
+        <div class="stat"><b>${goals}</b><span>Goals · ${(goals / Math.max(1, pm.length)).toFixed(1)} per match</span></div>
         <div class="stat"><b>${names(ts)}</b><span>Top scorer · ${ts[0].goals} goals</span></div>
         <div class="stat"><b>${names(ta)}</b><span>Top assists · ${ta[0].assists}</span></div>
         <div class="stat"><b>${names(tg)}</b><span>Best goalkeeper · ${tg[0].saves} saves</span></div>
@@ -1113,8 +1119,8 @@ function masterPage() {
         <details class="rules"><summary>Tournament rules</summary><dl>${(t.rules || []).map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl></details>
         <div class="muted">Organised by IFF staff: ${(t.staff || []).map(esc).join(', ')} ·
           <a href="${esc(HUB + '/tournaments/' + encodeURIComponent(t.id))}" target="_blank" rel="noopener" style="color:var(--hot)">Tournament on Strikers Hub ↗</a></div></div></section>
-      <section><div class="sh"><h3>Final table</h3><span class="muted">official, Strikers Hub</span></div>${mtableHtml()}</section>
-      <section><div class="sh"><h3>Team of the Tournament</h3><span class="muted">avg rating ${esc(t.totsAvg)}</span></div>
+      <section><div class="sh"><h3>${done ? 'Final table' : 'Table'}</h3><span class="muted">official, Strikers Hub${done ? '' : ' · live'}</span></div>${mtableHtml()}</section>
+      <section${(t.tots || []).length ? '' : ' hidden'}><div class="sh"><h3>Team of the Tournament</h3><span class="muted">avg rating ${esc(t.totsAvg)}</span></div>
           <div class="box lbs tots">${(t.tots || []).map(([n, pos, k]) => { const x = M.P.find(p => p.name === n && p.teams.includes(k)) || {name: n, teams: [k], apps: 0}; const dp = linkOf(d, x);
             return `<div class="lb ${dp ? 'click' : ''}" ${dp ? `data-p="${esc(dp.id)}"` : ''}><span class="badge" style="min-width:40px;text-align:center">${esc(pos)}</span>${pava(x, dp)}
               <span class="who"><b>${esc(n)}</b><small>${esc(MT(k).name)}</small>${x.apps ? `<small>${x.goals} G · ${x.assists} A${x.saves ? ' · ' + x.saves + ' saves' : ''}</small>` : ''}</span>${mlogo(MT(k))}</div>`; }).join('')}</div>
@@ -1124,7 +1130,7 @@ function masterPage() {
           ${lbHtml('Goals', d, 'goals', by('goals'))}
           ${lbHtml('Assists', d, 'assists', by('assists'))}
           ${lbHtml('Saves', d, 'saves', by('saves'))}
-          ${lbHtml('Rating (5+ apps)', d, 'rating', by('rating', x => x.apps >= 5), rt)}
+          ${lbHtml(`Rating (${minApps}+ apps)`, d, 'rating', by('rating', x => x.apps >= minApps), rt)}
           ${lbHtml('Goals + assists', d, 'ga', by('ga'))}
           ${lbHtml('Passes', d, 'passes', by('passes'))}
         </div></section>
@@ -1181,13 +1187,13 @@ function homeTours() {
     meta: ms.length ? `${pl} / ${ms.length} matches played${first ? ` · next ${esc(localDay(first.at))}, ${esc(localTime(first.at))}` : ''}` : `${S.clubs.length} clubs built in a live auction`,
     logos: S.clubs.map(c => logo(c, 'ico')).join('')}));
   // Лиги (Master League, Excellence League): по вкладке — сезону или группе
-  for (const [c, C] of Object.entries(COMPS)) for (const s of C.seasons) {
+  for (const [c, C] of Object.entries(COMPS)) for (const s of C.last ? [...C.seasons].reverse() : C.seasons) {
     const d = C.ms[s.id];
     if (!d) { out.push(tourCard({href: `#/${c}/${s.id}`, kick: C.name, title: `${C.name} · ${s.name}`, status: 'Coming soon', cls: 'soon', meta: esc(s.note || 'Starts soon.')})); continue; }
     const t = d.tournament, ch = d.T[t.champion];
     out.push(tourCard({href: `#/${c}/${s.id}`, kick: t.division, title: `${C.name} · ${s.name}`, status: t.status, cls: /complete/i.test(t.status) ? 'done' : 'live',
       who: ch ? {label: (t.championLabel || 'Champion') + ' 🏆', name: ch.name, logo: mlogo(ch)} : null,
-      meta: `${d.table.length} teams · ${d.matches.length} matches · ${d.matches.reduce((n, x) => n + x.hs + x.as, 0)} goals`,
+      meta: `${d.table.length} teams · ${d.matches.filter(played).length === d.matches.length ? d.matches.length : d.matches.filter(played).length + ' / ' + d.matches.length} matches · ${d.matches.reduce((n, x) => n + x.hs + x.as, 0)} goals`,
       logos: d.table.map(r => mlogo(MTof(d, r[0]))).join('')}));
   }
   // Friday Cup — ближайший
@@ -1201,7 +1207,7 @@ function homeTours() {
 const MTof = (d, k) => d.T[k] || {key: k, name: k, color: '#334155'};
 function homeTeams() {
   const blocks = [];
-  for (const [c, C] of Object.entries(COMPS)) for (const s of C.seasons) { const d = C.ms[s.id]; if (!d) continue;
+  for (const [c, C] of Object.entries(COMPS)) for (const s of C.last ? [...C.seasons].reverse() : C.seasons) { const d = C.ms[s.id]; if (!d) continue;
     blocks.push([`${C.name} · ${s.name}`, `#/${c}/${s.id}`, d.table.map(([k, p, w, dr, l, gf, ga, pts], i) => { const t = MTof(d, k);
       return `<a class="tchip" href="#/${esc(c)}/${esc(s.id)}/${esc(k)}">${mlogo(t)}<span><b>${esc(t.name)}</b><small>#${i + 1} · ${pts} pts${t.disbanded ? ' · disbanded' : ''}</small></span></a>`; }).join('')]); }
   blocks.unshift(['Draft League', '#/clubs', S.clubs.map(cl => `<a class="tchip" href="#/club/${esc(cl.id)}">${logo(cl, 'ico')}<span><b>${esc(cl.name)}</b><small>Captain ${esc(cl.captain || '—')} · ${m(cl.value)}</small></span></a>`).join('')]);
@@ -1551,14 +1557,14 @@ function playersPage() {
     </div>
     <div class="cards" id="grid"></div></section></div>`;
 }
-// Команды основного чемпионата: Master League (текущий сезон) и Excellence League (все группы).
+// Команды основного чемпионата: Master League и Excellence League (текущие сезоны).
 // teams — для списка, by — ник в нижнем регистре (имя или user на Хабе) → id команд, где он играл
 function leagueTeams() {
   const teams = [], by = {};
   for (const [c, C] of Object.entries(COMPS)) {
-    for (const M of c === 'master' ? [compDefault(c)] : Object.values(C.ms)) {
+    for (const M of [compDefault(c)]) {
       if (!M) continue;
-      const grp = c === 'master' ? C.name : C.name + ' · ' + (C.seasons.find(s => s.id === M.season)?.name || M.season);
+      const grp = C.name;
       for (const t of M.teams || []) teams.push({id: c + '/' + M.season + '/' + t.key, name: t.name, grp});
       for (const r of M.rows) for (const n of [r.name, r.user]) if (n) (by[String(n).toLowerCase()] ||= new Set()).add(c + '/' + M.season + '/' + r.team);
     }
@@ -1940,12 +1946,13 @@ document.addEventListener('click', e => {
 $('modal').addEventListener('click', e => { if (e.target.id === 'modal') closeModal(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
 // пикселизация: экран зарастает квадратами в случайном порядке, под ними меняется страница, квадраты исчезают
-const PIX = {raf: 0, busy: false};
+const PIX = {raf: 0, busy: false, swapped: false};
 function pixelate(swap) {
   const cv = $('pix');
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { swap(); return; }
-  if (PIX.busy) return; // анимация уже идёт: её swap() откроет актуальный адрес
-  PIX.busy = true;
+  if (document.hidden || matchMedia('(prefers-reduced-motion: reduce)').matches) { swap(); return; }  // во вкладке в фоне кадры не идут
+  // анимация уже идёт: до смены страницы её swap() откроет актуальный адрес, после — открываем сразу
+  if (PIX.busy) { if (PIX.swapped) swap(); return; }
+  PIX.busy = true; PIX.swapped = false;
   const dpr = Math.min(devicePixelRatio || 1, 2), W = innerWidth, H = innerHeight;
   cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
   const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -1958,14 +1965,13 @@ function pixelate(swap) {
   // Плавность: каждый квадрат не появляется рывком, а проявляется за долю FADE общего времени; ход — ease-in-out
   const IN = 170, HOLD = 20, OUT = 230, FADE = 0.9, MAX = 0.55, t0 = performance.now();  // MAX — прозрачность квадратов
   const ease = x => x < 0.5 ? 2 * x * x : 1 - (-2 * x + 2) ** 2 / 2;
-  let swapped = false;
   const frame = now => {
     const t = now - t0;
     // a(i) — непрозрачность квадрата с номером i в порядке появления
     let a;
     if (t < IN) { const e = ease(t / IN) * (1 + FADE); a = i => (e - i / n) / FADE; }
     else {
-      if (!swapped) { swapped = true; swap(); }
+      if (!PIX.swapped) { PIX.swapped = true; swap(); }
       const e = ease(Math.min(1, Math.max(0, t - IN - HOLD) / OUT)) * (1 + FADE); a = i => 1 - (e - i / n) / FADE;
     }
     g.clearRect(0, 0, W, H);

@@ -1,7 +1,7 @@
 {
-  "_comment": "Excellence League — второй по силе дивизион IFF, две группы. Этот файл — Group A и список групп (seasons); Group B — excellence-b.json. Формат такой же, как у master.json: matches [тур, id, время, дома, в гостях, голы, голы, 1 = статистика / 0 = техническое 3:0 / 2 = обоюдное техническое (DF)], players [ник, ник на Хабе, команда, позиция, игры, победы, ничьи, голы, передачи, пасы, отборы, сейвы, рейтинг, номер].",
+  "_comment": "Excellence League — второй по силе дивизион IFF, две группы. Этот файл — Group A и список групп (seasons); Group B — excellence-b.json. Season 2 (одна лига из 12 команд) — excellence-s2.json. Формат такой же, как у master.json: matches [тур, id, время, дома, в гостях, голы, голы, 1 = статистика / 0 = техническое 3:0 / 2 = обоюдное техническое (DF)], players [ник, ник на Хабе, команда, позиция, игры, победы, ничьи, голы, передачи, пасы, отборы, сейвы, рейтинг, номер].",
   "updated": "2026-12-08",
-  "seasons": [{"id": "a", "name": "Group A"}, {"id": "b", "name": "Group B", "file": "excellence-b.json"}],
+  "seasons": [{"id": "a", "name": "S1 · Group A"}, {"id": "b", "name": "S1 · Group B", "file": "excellence-b.json"}, {"id": "s2", "name": "Season 2", "file": "excellence-s2.json"}],
   "tournament": {
     "id": "b288e3a6-176b-45c8-a2b9-f4fe7b029a98",
     "name": "Excellence League",
