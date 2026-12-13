@@ -288,11 +288,14 @@ async function hubRosters(tid) {
       btn.click();
       let b = null; for (let i = 0; i < 20 && !(b = box()); i++) await sleep(250);
       if (!b || !hub) continue;
-      await sleep(400);
+      // аватары грузятся лениво: прокрутить список и дождаться картинок, иначе вместо ника на Хабе — буква-заглушка
+      for (const a of b.querySelectorAll('a[href^="/profile/"]')) a.scrollIntoView({ block: 'nearest' });
+      await sleep(1200);
       out[hub] = [...b.querySelectorAll('a[href^="/profile/"]')].map(a => {
         const av = a.querySelector('img[alt$="avatar"]'), t = a.innerText.split('\n').map(s => s.trim()).filter(Boolean);
-        if (!av && t.length > 1 && t[0].length <= 2) t.shift();   // без аватара сначала идёт буква-заглушка
-        return [t[0] || '', av ? av.alt.replace(/'s avatar$/, '') : '', t[1] || '', a.getAttribute('href').split('/').pop()];
+        // строки: [буква-заглушка аватара], ник, [позиция] — позицию узнаём по виду, ник — последняя строка перед ней
+        const pos = t.length > 1 && /^(GK|[LRC]B|[LR]WB|[CDA]M|CDM|CAM|[LR]M|[LR]W|ST|CF|SS)$/.test(t[t.length - 1]) ? t.pop() : '';
+        return [t[t.length - 1] || '', av ? av.alt.replace(/'s avatar$/, '') : '', pos, a.getAttribute('href').split('/').pop()];
       }).filter(r => r[0]);
       const close = [...b.querySelectorAll('button')].find(x => x.querySelector('svg.lucide-x') || /close|закрыть/i.test(x.getAttribute('aria-label') || ''));
       if (close) close.click(); else document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
@@ -341,6 +344,13 @@ async function leagues() {
     const res = await hubResults(tid);
     if (!res || !Object.keys(res).length) { log(`${file}: matches page did not load`); continue; }
     const teamOf = name => L.teams.find(t => t.name === name)?.key;
+    // ник на Хабе берётся из подписи аватара, а аватар может не успеть загрузиться — тогда берём уже известный
+    const known = {};
+    const learn = (team, name, user) => { if (team && name && user) known[team + '|' + name.toLowerCase()] = user; };
+    for (const p of L.players || []) learn(p[2], p[0], p[1]);
+    for (const t of L.teams) for (const r of t.roster || []) learn(t.key, r[0], r[1]);
+    for (const rows of Object.values(ms)) for (const r of rows) learn(r[0], r[1], r[2]);
+    const userOf = (team, name, user) => user || known[team + '|' + name.toLowerCase()] || '';
     let changed = false;
     for (const m of L.matches) {
       if (!(m[1] in res)) continue;
@@ -356,7 +366,7 @@ async function leagues() {
       const rows = [];
       r.tables.forEach((t, i) => {
         const team = teamOf(t.team) || (i === 0 ? m[3] : m[4]);
-        for (const p of t.rows) rows.push([team, p.name, p.user, p.pos, p.g, p.a, p.p, p.df + p.ct, p.pk + p.sl, p.r]);
+        for (const p of t.rows) rows.push([team, p.name, userOf(team, p.name, p.user), p.pos, p.g, p.a, p.p, p.df + p.ct, p.pk + p.sl, p.r]);
       });
       const st = hs === 'DF' || as === 'DF' ? 2 : rows.length ? 1 : 0;
       const nm = st === 2 ? [0, 0, 2] : [+hs, +as, st];
@@ -378,7 +388,8 @@ async function leagues() {
     // заявки команд (Teams → иконка состава): ник, ник на Хабе, позиция, id профиля
     const ros = await hubRosters(tid);
     for (const t of L.teams) {
-      const nr = ros?.[t.hub];
+      const nr = ros?.[t.hub]?.map(r => { const o = (t.roster || []).find(x => x[3] === r[3]);   // тот же профиль
+        return [r[0] || o?.[0] || '', r[1] || o?.[1] || userOf(t.key, r[0], ''), r[2] || o?.[2] || '', r[3]]; });
       if (!nr || !nr.length || JSON.stringify(nr) === JSON.stringify(t.roster)) continue;
       t.roster = nr; changed = true; log(`${file}: roster of ${t.name} — ${nr.length} players`);
     }
