@@ -299,13 +299,13 @@
               "47858f27-974a-4f69-8ee8-c163f4903598",
               "leicester-city-fc",
               "ostentum-elite",
-              null,
-              null
+              4,
+              1
             ]
           ]
         }
       ],
-      "winner": null
+      "winner": "leicester-city-fc"
     }
   ]
 }
