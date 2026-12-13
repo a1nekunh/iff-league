@@ -4,6 +4,8 @@
 //    player stats of each finished match -> hub.json, field "draft" of each player (kept apart, not shown
 //    on the site; counted once, ids kept in hub.json "draftCounted").
 //  - Friday Cup: registered teams of the current edition -> friday.json (+ new team logos in logos/).
+//  - Master League / Excellence League seasons in progress (master-s2.json, excellence-s2.json, ...): results,
+//    technical results, table, season player stats (per-match rows kept in league-stats.json).
 // Changes nothing when the Hub does not answer or a page does not load.
 import { chromium } from 'playwright';
 import fs from 'node:fs';
@@ -56,7 +58,8 @@ async function readMatch(id) {
         const nm = c[0].querySelector('span.font-semibold');
         const pos = c[0].querySelectorAll('span')[1];
         const num = i => parseInt((c[i] ? c[i].innerText : '0').split('/')[0], 10) || 0;
-        return { name: nm ? nm.innerText.trim() : c[0].innerText.trim(), pos: pos ? pos.innerText.trim() : '', g: num(1), a: num(2), p: num(3), df: num(4), ct: num(5), pk: num(6), sl: num(7) };
+        const av = c[0].querySelector('img[alt$="avatar"]');  // ник на Хабе — из подписи аватара
+        return { name: nm ? nm.innerText.trim() : c[0].innerText.trim(), user: av ? av.alt.replace(/'s avatar$/, '') : '', r: parseFloat(c[8] ? c[8].innerText : '') || 0, pos: pos ? pos.innerText.trim() : '', g: num(1), a: num(2), p: num(3), df: num(4), ct: num(5), pk: num(6), sl: num(7) };
       }).filter(r => r.name);
       return { team, rows };
     });
@@ -211,11 +214,160 @@ async function friday() {
   }
 }
 
+// ---------- Master League / Excellence League: seasons in progress ----------
+// Files of seasons from master.json / excellence.json "seasons" (the ones with their own file), not yet Completed.
+function leagueFiles() {
+  const out = [];
+  for (const base of ['master.json', 'excellence.json']) {
+    let j; try { j = readJson(base); } catch (e) { continue; }
+    for (const s of j.seasons || []) {
+      if (!s.file || s.soon || !/^[\w.-]+\.json$/.test(s.file) || !fs.existsSync(f(s.file))) continue;
+      if (readJson(s.file).tournament?.status !== 'Completed') out.push(s.file);
+    }
+  }
+  return out;
+}
+
+// Matches tab: every round, id -> [hs, as] for matches with a result, null for the rest
+async function hubResults(tid) {
+  const isRound = () => [...document.querySelectorAll('main button, main [role=tab]')]
+    .filter(e => /^(ТУР|TOUR|ROUND)\s*\d+(\s+\d+\/\d+)?$/i.test((e.innerText || '').trim().replace(/\s+/g, ' ')));
+  const ok = await open(`${HUB}/tournaments/${tid}?tab=matches`, () => {
+    const b = [...document.querySelectorAll('main button, main [role=tab]')].filter(e => /^(ТУР|TOUR|ROUND)\s*\d+(\s+\d+\/\d+)?$/i.test((e.innerText || '').trim().replace(/\s+/g, ' ')));
+    return b.length > 0 && !!document.querySelector('main a[href*="/match/"]');
+  }, 40000);
+  if (!ok) return null;
+  const n = await page.evaluate(`(${isRound})().length`);
+  const res = {};
+  for (let i = 0; i < n; i++) {
+    await page.evaluate(`(${isRound})()[${i}].click()`);
+    await sleep(1500);
+    const part = await page.evaluate(() => {
+      const out = {};
+      for (const a of document.querySelectorAll('main a[href*="/match/"]')) {
+        const id = (a.getAttribute('href').match(/\/match\/([\w-]+)/) || [])[1];
+        if (!id || id in out) continue;
+        let e = a, t = '';
+        for (let k = 0; k < 6 && e; k++) { t = (e.innerText || '').replace(/\s+/g, ' ').trim(); if (t.length > 5) break; e = e.parentElement; }
+        const m = t.match(/(?:^|\s)(\d+|DF)\s*–\s*(\d+|DF)(?:\s|$)/);
+        out[id] = m ? [m[1], m[2]] : null;
+      }
+      return out;
+    });
+    Object.assign(res, part);
+  }
+  return res;
+}
+
+// Table tab: rows in Hub order, team found by its Hub id (from the logo address)
+async function hubTable(tid) {
+  const ok = await open(`${HUB}/tournaments/${tid}?tab=table`, () => document.querySelectorAll('main table tbody tr img[alt$=" logo"]').length > 1, 35000);
+  if (!ok) return null;
+  await sleep(1000);
+  return page.evaluate(() => [...document.querySelectorAll('main table tbody tr')].map(r => {
+    const img = r.querySelector('img[alt$=" logo"]');
+    const c = [...r.cells].map(x => x.innerText.replace(/\s+/g, ' ').trim());
+    // # | команда | И | В | Н | П | ЗМ | ПМ | РМ | О | форма
+    return { hub: img ? (img.src.match(/team-avatars\/([\w-]+)\//) || [])[1] : null, n: c.slice(2, 8).map(Number), pts: Number(c[9]), form: c.slice(10).join('').replace(/[^WDL]/g, '') };
+  }));
+}
+
+function leagueSerialize(j) {
+  const J = JSON.stringify, big = ['teams', 'table', 'matches', 'players'];
+  const head = Object.entries(j).filter(([k]) => !big.includes(k)).map(([k, v]) => k === 'tournament' && v
+    ? `  "tournament": {\n${Object.entries(v).map(([a, b]) => `    ${J(a)}: ${J(b)}`).join(',\n')}\n  },`
+    : `  ${J(k)}: ${J(v)},`);
+  return `{\n${head.join('\n')}\n${big.map(k => `  ${J(k)}: [\n${(j[k] || []).map(x => '    ' + J(x)).join(',\n')}\n  ]`).join(',\n')}\n}\n`;
+}
+
+// Season player stats = sum of the per-match rows kept in league-stats.json (so a result turned technical drops out)
+function seasonPlayers(L, ms, old) {
+  const num = {}, agg = {};
+  for (const p of old) num[(p[1] || p[0]).toLowerCase() + '|' + p[2]] = p[13];
+  for (const m of L.matches) {
+    if (m[7] !== 1 || !ms[m[1]]) continue;
+    for (const [team, name, user, pos, g, a, p, sv, df, r] of ms[m[1]]) {
+      const mine = team === m[3] ? m[5] : m[6], theirs = team === m[3] ? m[6] : m[5];
+      const k = (user || name).toLowerCase() + '|' + team;
+      const x = agg[k] || (agg[k] = { name, user, team, pos: {}, apps: 0, w: 0, d: 0, g: 0, a: 0, p: 0, df: 0, sv: 0, rs: 0 });
+      x.name = name; if (pos) x.pos[pos] = (x.pos[pos] || 0) + 1;
+      x.apps++; x.w += mine > theirs ? 1 : 0; x.d += mine === theirs ? 1 : 0;
+      x.g += g; x.a += a; x.p += p; x.df += df; x.sv += sv; x.rs += r;
+    }
+  }
+  return Object.entries(agg).map(([k, x]) => [x.name, x.user, x.team, Object.entries(x.pos).sort((a, b) => b[1] - a[1])[0]?.[0] || '',
+    x.apps, x.w, x.d, x.g, x.a, x.p, x.df, x.sv, Math.round(x.rs / x.apps * 100) / 100, num[k] ?? null])
+    .sort((a, b) => a[2].localeCompare(b[2]) || b[7] - a[7] || a[0].localeCompare(b[0]));
+}
+
+async function leagues() {
+  const files = leagueFiles();
+  if (!files.length) return;
+  const statsFile = 'league-stats.json';
+  const ST = fs.existsSync(f(statsFile)) ? readJson(statsFile) : {};
+  let statsChanged = false;
+  for (const file of files) {
+    const L = readJson(file), tid = L.tournament.id, ms = ST[tid] || (ST[tid] = {});
+    const res = await hubResults(tid);
+    if (!res || !Object.keys(res).length) { log(`${file}: matches page did not load`); continue; }
+    const teamOf = name => L.teams.find(t => t.name === name)?.key;
+    let changed = false;
+    for (const m of L.matches) {
+      if (!(m[1] in res)) continue;
+      const h = res[m[1]];
+      const fileScore = m[5] == null ? null : m[7] === 2 ? ['DF', 'DF'] : [String(m[5]), String(m[6])];
+      const scoreNew = (h ? h.join() : '') !== (fileScore ? fileScore.join() : '');
+      const needStats = m[7] === 1 && !ms[m[1]];
+      if (!h || (!scoreNew && !needStats)) continue;
+      const r = await readMatch(m[1]);
+      if (!r) { log(`${file}: match ${m[1]} did not load`); continue; }
+      if (!r.done || !r.score) { log(`${file}: r${m[0]} ${m[3]}-${m[4]} not finished`); continue; }
+      const [hs, as] = r.score;
+      const rows = [];
+      r.tables.forEach((t, i) => {
+        const team = teamOf(t.team) || (i === 0 ? m[3] : m[4]);
+        for (const p of t.rows) rows.push([team, p.name, p.user, p.pos, p.g, p.a, p.p, p.df + p.ct, p.pk + p.sl, p.r]);
+      });
+      const st = hs === 'DF' || as === 'DF' ? 2 : rows.length ? 1 : 0;
+      const nm = st === 2 ? [0, 0, 2] : [+hs, +as, st];
+      if (Number.isNaN(nm[0]) || Number.isNaN(nm[1])) continue;
+      if (st === 1) ms[m[1]] = rows; else delete ms[m[1]];
+      statsChanged = true;
+      if (m[5] !== nm[0] || m[6] !== nm[1] || m[7] !== nm[2]) {
+        log(`${file}: r${m[0]} ${m[3]} ${hs}:${as} ${m[4]}${st === 0 ? ' (technical)' : ''}${m[5] != null ? ` (was ${m[5]}:${m[6]})` : ''}`);
+        m[5] = nm[0]; m[6] = nm[1]; m[7] = nm[2]; changed = true;
+      }
+    }
+    // таблица — как на Хабе; не загрузилась или не сошлась с командами — оставляем прежнюю
+    const tb = await hubTable(tid);
+    const byHub = Object.fromEntries(L.teams.map(t => [t.hub, t.key]));
+    if (tb && tb.length === L.table.length && tb.every(x => byHub[x.hub] && x.n.every(Number.isFinite) && Number.isFinite(x.pts))) {
+      const nt = tb.map(x => [byHub[x.hub], ...x.n, x.pts, x.form]);
+      if (JSON.stringify(nt) !== JSON.stringify(L.table)) { L.table = nt; changed = true; log(`${file}: table updated`); }
+    } else log(`${file}: table page did not load or did not match, kept`);
+    // игроки сезона — заново из статистики матчей, когда она есть по каждому матчу со статистикой
+    if (L.matches.every(m => m[7] !== 1 || ms[m[1]])) {
+      const np = seasonPlayers(L, ms, L.players || []);
+      if (JSON.stringify(np) !== JSON.stringify(L.players)) { L.players = np; changed = true; log(`${file}: ${np.length} players`); }
+    }
+    if (L.matches.length && L.matches.every(m => m[5] != null) && L.tournament.status !== 'Completed') {
+      L.tournament.status = 'Completed'; L.tournament.champion = L.table[0]?.[0] || null; changed = true;
+      log(`${file}: season complete, champion ${L.tournament.champion}`);
+    }
+    if (changed) { L.updated = kyivDate(); fs.writeFileSync(f(file), leagueSerialize(L)); }
+  }
+  if (statsChanged) {
+    const J = JSON.stringify;
+    const body = Object.entries(ST).map(([t, m]) => `  ${J(t)}: {\n${Object.entries(m).map(([id, rows]) => `    ${J(id)}: ${J(rows)}`).join(',\n')}\n  }`).join(',\n');
+    fs.writeFileSync(f(statsFile), `{\n${body}\n}\n`);
+  }
+}
+
 // ---------- run ----------
 browser = await chromium.launch();
 const ctx = await browser.newContext({ locale: 'ru-RU', timezoneId: 'Europe/Kyiv' });
 page = await ctx.newPage();
-for (const [name, fn] of [['draft', draft], ['friday', friday]]) {
+for (const [name, fn] of [['draft', draft], ['friday', friday], ['leagues', leagues]]) {
   try { await fn(); } catch (e) { console.error(`${name} failed:`, e.message); process.exitCode = 1; }
 }
 await browser.close();

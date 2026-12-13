@@ -71,7 +71,7 @@ jobs:
         run: |
           git config user.name "iff-site-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add league.json hub.json friday.json logos
+          git add league.json hub.json friday.json logos league-stats.json master*.json excellence*.json
           if git diff --cached --quiet; then echo "Nothing new"; exit 0; fi
           git commit -m "Auto-update from Strikers Hub"
           git pull --rebase
