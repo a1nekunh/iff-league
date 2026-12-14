@@ -1590,25 +1590,40 @@ function ltOf(p, LT) {
 }
 // ---- рыночная стоимость по результатам ----
 // Считается по регулярным сезонам Master League и Excellence League (все сезоны, без плей-офф и стыков).
-// Роль — по позиции, на которой игрок провёл больше всего матчей лиги: в 5x5 CM и ST — нападающие.
-const VALUE = {base: 2,
-  FWD: {name: 'Forward', g: 2, a: 1.5}, WING: {name: 'Winger', a: 2, g: 1.5},
-  DEF: {name: 'Defender', cs: 6, a: 2}, GK: {name: 'Goalkeeper', sv: 0.6, cs: 6}};
-const VLAB = {g: ['goal', 'goals'], a: ['assist', 'assists'], cs: ['clean sheet', 'clean sheets'], sv: ['save', 'saves']};
+// Каждая строка сезона даёт очки по роли игрока в том сезоне (в 5x5 CM и ST — нападающие):
+// действия с мячом + результат команды + рейтинг матчей; Excellence — 70% от Master, вратари — 80%.
+const VALUE = {base: 1, scale: 0.8, min: 0.5,
+  win: 0.4, draw: 0.15, rating: 0.6, ratingAvg: 6.5,
+  league: {master: 1, excellence: 0.7},
+  role: {
+    FWD:  {name: 'Forward',    k: 1,   g: 1.0, a: 0.8, passes: 0.010, def: 0.05},
+    WING: {name: 'Winger',     k: 1,   g: 0.9, a: 1.0, passes: 0.012, def: 0.05},
+    DEF:  {name: 'Defender',   k: 1,   g: 0.5, a: 0.6, passes: 0.015, def: 0.20, cs: 0.8},
+    GK:   {name: 'Goalkeeper', k: 0.8, g: 0.5, a: 0.5, passes: 0.005, def: 0.05, cs: 0.8, sv: 0.10}}};
+const VPART = [['att', 'Goals & assists'], ['play', 'Passing & defending'], ['keep', 'Saves & clean sheets'], ['res', 'Team results'], ['rat', 'Match ratings']];
 const roleOf = pos => pos === 'GK' ? 'GK' : /^(CB|LB|RB|LWB|RWB|SW)$/.test(pos || '') ? 'DEF' : /^(LW|RW|LM|RM)$/.test(pos || '') ? 'WING' : 'FWD';
 let CAR = null;
 function careers() {
-  const all = []; for (const C of Object.values(COMPS)) for (const s of C.seasons || []) if (C.ms?.[s.id]) all.push(C.ms[s.id]);
-  if (CAR && CAR.all.length === all.length && CAR.all.every((x, i) => x === all[i])) return CAR;
-  const byUser = {}, byName = {}, pid = {};
-  for (const M of all) {
+  const all = [];
+  for (const [c, C] of Object.entries(COMPS)) for (const s of C.seasons || []) if (C.ms?.[s.id]) all.push([c, C.ms[s.id]]);
+  if (CAR && CAR.all.length === all.length && CAR.all.every((x, i) => x[1] === all[i][1])) return CAR;
+  const byUser = {}, byName = {}, pid = {}, V = VALUE;
+  for (const [c, M] of all) {
+    const lk = V.league[c] ?? 0.7;
     for (const t of M.teams || []) for (const r of t.roster || []) if (r[1] && r[3]) pid[r[3]] = r[1].toLowerCase();
     for (const x of M.rows) {
+      if (!x.apps) continue;
       const u = (x.user || '').toLowerCase(), n = x.name.toLowerCase();
-      const c = (u && byUser[u]) || (!u && byName[n]) || {apps: 0, g: 0, a: 0, sv: 0, cs: 0, pos: {}, seasons: 0};
-      if (u) byUser[u] = c; if (!byName[n]) byName[n] = c;
-      c.apps += x.apps; c.g += x.goals; c.a += x.assists; c.sv += x.saves; c.cs += x.cs || 0;
-      if (x.pos && x.pos !== '—') c.pos[x.pos] = (c.pos[x.pos] || 0) + x.apps;
+      const car = (u && byUser[u]) || (!u && byName[n]) || {apps: 0, g: 0, a: 0, sv: 0, cs: 0, w: 0, pos: {}, pts: {att: 0, play: 0, keep: 0, res: 0, rat: 0}, rs: 0};
+      if (u) byUser[u] = car; if (!byName[n]) byName[n] = car;
+      const role = roleOf(x.pos), R = V.role[role], k = lk * R.k;
+      car.pts.att  += (x.goals * R.g + x.assists * R.a) * k;
+      car.pts.play += (x.passes * R.passes + x.def * R.def) * k;
+      car.pts.keep += ((x.cs || 0) * (R.cs || 0) + x.saves * (R.sv || 0)) * k;
+      car.pts.res  += (x.w * V.win + x.d * V.draw) * k;
+      car.pts.rat  += (x.rating - V.ratingAvg) * x.apps * V.rating * k;
+      car.apps += x.apps; car.g += x.goals; car.a += x.assists; car.sv += x.saves; car.cs += x.cs || 0; car.w += x.w; car.rs += x.rating * x.apps;
+      if (x.pos && x.pos !== '—') car.pos[x.pos] = (car.pos[x.pos] || 0) + x.apps;
     }
   }
   return CAR = {all, byUser, byName, pid};
@@ -1625,16 +1640,15 @@ function valueOf(p) {
   const c = careerOf(p);
   let v = null;
   if (c && c.apps) {
-    const pos = Object.entries(c.pos).sort((a, b) => b[1] - a[1])[0]?.[0] || (H(p) || {}).pos, role = roleOf(pos), R = VALUE[role];
-    const have = {g: c.g, a: c.a, cs: c.cs, sv: c.sv};
-    const parts = Object.keys(VLAB).filter(f => R[f]).map(f => ({f, n: have[f], rate: R[f], sum: have[f] * R[f]}))
-      .sort((x, y) => R[y.f] - R[x.f]);
-    v = {role, name: R.name, pos, apps: c.apps, parts, total: VALUE.base + parts.reduce((s, x) => s + x.sum, 0)};
+    const pos = Object.entries(c.pos).sort((a, b) => b[1] - a[1])[0]?.[0] || (H(p) || {}).pos;
+    const parts = VPART.map(([f, label]) => ({f, label, m: c.pts[f] * VALUE.scale}));
+    const total = Math.max(VALUE.min, VALUE.base + parts.reduce((s, x) => s + x.m, 0));
+    v = {role: roleOf(pos), name: VALUE.role[roleOf(pos)].name, pos, apps: c.apps, rating: c.rs / c.apps, parts, total};
   }
   p._v = {k: K, v};
   return v;
 }
-const valTxt = v => v.parts.map(x => `${x.n} ${VLAB[x.f][x.n === 1 ? 0 : 1]} × ${m(x.rate)}`).join(' + ') + ` + ${m(VALUE.base)} base`;
+const valTxt = v => v.parts.filter(x => Math.abs(x.m) >= 0.05).map(x => `${x.label} ${x.m < 0 ? '−' : '+'}${m(Math.abs(x.m))}`).join(', ') + `, base +${m(VALUE.base)}`;
 
 // Основная команда участника (Master / Excellence): сначала та, в чьей заявке на Хабе он сейчас, Master раньше Excellence
 let LTC = null;
@@ -1700,7 +1714,7 @@ function openPlayer(id) {
         <div><b>${num(h.gk)}</b><span>Saves</span></div>
         <div><b>${h.winrate != null ? esc(h.winrate) + '%' : '—'}</b><span>Win rate</span></div>`}
       </div>
-      ${(() => { const v = valueOf(p); return v ? `<p class="muted" style="margin:0 0 14px">Market value — valued as a <b>${esc(v.name)}</b> (${esc(v.pos)}) over ${v.apps} Master / Excellence League ${v.apps === 1 ? 'match' : 'matches'}: ${esc(valTxt(v))}.</p>`
+      ${(() => { const v = valueOf(p); return v ? `<p class="muted" style="margin:0 0 14px">Market value from ${v.apps} Master / Excellence League ${v.apps === 1 ? 'match' : 'matches'} · main role <b>${esc(v.name)}</b> (${esc(v.pos)}) · average rating ${v.rating.toFixed(2)}: ${esc(valTxt(v))}. Excellence League counts 70% of Master League.</p>`
         : '<p class="muted" style="margin:0 0 14px">No Master / Excellence League matches yet, so no market value.</p>'; })()}
       ${prof ? `<a class="btn" href="${esc(prof)}" target="_blank" rel="noopener">Strikers Hub profile ↗</a>`
              : `<span class="muted">No Strikers Hub stats for this player yet.</span>`}
