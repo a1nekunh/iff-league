@@ -1661,11 +1661,26 @@ function mainTeam(p) {
   const ms = Object.keys(COMPS).map(compDefault);
   if (!LTC || LTC.ms.some((x, i) => x !== ms[i])) LTC = {ms, LT: leagueTeams()};
   const ids = ltOf(p, LTC.LT);
-  if (!ids.size) return null;
+  if (!ids.size) return lastTeam(p);
   const names = [p.key, p.name.toLowerCase(), (H0(p) || {}).hubName?.toLowerCase()].filter(Boolean), pr = String((H0(p) || {}).profile || '').split('/').pop();
   const inRoster = t => t.roster.some(r => (pr && r[3] === pr) || r.some((x, i) => i < 2 && x && names.includes(String(x).toLowerCase())));
   const ts = LTC.LT.teams.filter(t => ids.has(t.id));
   return ts.find(inRoster) || ts[0];
+}
+// Нет в заявке текущего сезона — клуб из профиля на Хабе, иначе команда, за которую он играл в лиге последней
+function lastTeam(p) {
+  const h = H0(p) || {}, T = LTC.LT.teams;
+  const byName = n => n ? T.find(t => t.name.toLowerCase() === String(n).toLowerCase()) : null;
+  const club = byName(h.club); if (club) return club;
+  const K = careers(), pr = String(h.profile || '').split('/').pop(), pu = pr && K.pid[pr];
+  const names = [p.key, p.name.toLowerCase(), h.hubName?.toLowerCase()].filter(Boolean);
+  const mine = x => x.apps && ((pu && (x.user || '').toLowerCase() === pu) || names.includes((x.user || '').toLowerCase()) || names.includes(x.name.toLowerCase()));
+  for (const [, M] of [...K.all].sort((a, b) => String(b[1].tournament?.start || '').localeCompare(String(a[1].tournament?.start || '')))) {
+    const x = M.rows.filter(mine).sort((a, b) => b.apps - a.apps)[0];
+    const t = x && (T.find(t => t.id.endsWith('/' + x.team)) || byName(M.T[x.team]?.name));
+    if (t) return t;
+  }
+  return null;
 }
 const tvars = t => { const c = /^#[0-9a-f]{3,8}$/i.test(t.color || '') ? t.color : '#334155';
   return `--c1:${c};--c2:color-mix(in srgb,${c} 45%,#000);--tc:${c}`; };
