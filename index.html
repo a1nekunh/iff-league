@@ -723,8 +723,13 @@ const H0 = p => look(hub, p);
 const R = p => { const h = H0(p) || {};
   return roster[p.key || ''] || roster[p.name.toLowerCase()] || (h.hubName && roster[h.hubName.toLowerCase()]) || null; };
 // Статистика + позиция из состава на Хабе, если в hub.json её нет
-const H = p => { const h = H0(p), r = R(p);
-  return h && h.pos ? h : r && r.pos ? {...(h || {}), pos: r.pos} : h; };
+// Цифры — из регулярных сезонов Master / Excellence League (их обновляет бот), иначе из снимка hub.json
+const H = p => { const h0 = H0(p), r = R(p);
+  const h = h0 && h0.pos ? h0 : r && r.pos ? {...(h0 || {}), pos: r.pos} : h0;
+  const c = careerOf(p);
+  if (!c || !c.apps) return h;
+  return {...(h || {}), pos: (h && h.pos) || Object.entries(c.pos).sort((a, b) => b[1] - a[1])[0]?.[0], matches: c.apps, goals: c.g, assists: c.a, passes: c.p, def: c.df, gk: c.sv, cs: c.cs,
+    winrate: Math.round(c.w / c.apps * 100), league: true}; };
 // Вратарь по позиции с Хаба: у вратарей показываем только сейвы
 const isGK = h => h && h.pos === 'GK';
 const SILHOUETTE = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="7" r="5"/><path d="M2 24c0-6 4.5-10 10-10s10 4 10 10z"/></svg>';
@@ -1614,7 +1619,7 @@ function careers() {
     for (const x of M.rows) {
       if (!x.apps) continue;
       const u = (x.user || '').toLowerCase(), n = x.name.toLowerCase();
-      const car = (u && byUser[u]) || (!u && byName[n]) || {apps: 0, g: 0, a: 0, sv: 0, cs: 0, w: 0, pos: {}, pts: {att: 0, play: 0, keep: 0, res: 0, rat: 0}, rs: 0};
+      const car = (u && byUser[u]) || (!u && byName[n]) || {apps: 0, g: 0, a: 0, sv: 0, cs: 0, w: 0, p: 0, df: 0, pos: {}, pts: {att: 0, play: 0, keep: 0, res: 0, rat: 0}, rs: 0};
       if (u) byUser[u] = car; if (!byName[n]) byName[n] = car;
       const role = roleOf(x.pos), R = V.role[role], k = lk * R.k;
       car.pts.att  += (x.goals * R.g + x.assists * R.a) * k;
@@ -1622,7 +1627,7 @@ function careers() {
       car.pts.keep += ((x.cs || 0) * (R.cs || 0) + x.saves * (R.sv || 0)) * k;
       car.pts.res  += (x.w * V.win + x.d * V.draw) * k;
       car.pts.rat  += (x.rating - V.ratingAvg) * x.apps * V.rating * k;
-      car.apps += x.apps; car.g += x.goals; car.a += x.assists; car.sv += x.saves; car.cs += x.cs || 0; car.w += x.w; car.rs += x.rating * x.apps;
+      car.apps += x.apps; car.g += x.goals; car.a += x.assists; car.sv += x.saves; car.cs += x.cs || 0; car.w += x.w; car.p += x.passes; car.df += x.def; car.rs += x.rating * x.apps;
       if (x.pos && x.pos !== '—') car.pos[x.pos] = (car.pos[x.pos] || 0) + x.apps;
     }
   }
@@ -1705,8 +1710,11 @@ function openPlayer(id) {
         <div><b>${valueOf(p) ? m(valueOf(p).total) : '—'}</b><span>Market value</span></div>
         <div><b>${p.price != null ? m(p.price) : '—'}</b><span>${p.captain ? 'Captain value' : p.moved ? 'Transfer fee' : 'Draft price'}</span></div>
         ${p.ban ? `<div><b style="font-size:1.1875rem">${esc(when(p.ban))}</b><span>Transfer ban until</span></div>` : ''}
-        ${isGK(h) ? `<div><b>${num(h.gk)}</b><span>IFF saves</span></div>` : `
-        <div><b>${num(h.matches)}</b><span>IFF matches</span></div>
+        ${isGK(h) ? `<div><b>${num(h.matches)}</b><span>League matches</span></div>
+        <div><b>${num(h.gk)}</b><span>Saves</span></div>
+        <div><b>${num(h.cs)}</b><span>Clean sheets</span></div>
+        <div><b>${h.winrate != null ? esc(h.winrate) + '%' : '—'}</b><span>Win rate</span></div>` : `
+        <div><b>${num(h.matches)}</b><span>League matches</span></div>
         <div><b>${num(h.goals)}</b><span>Goals</span></div>
         <div><b>${num(h.assists)}</b><span>Assists</span></div>
         <div><b>${num(h.passes)}</b><span>Passes</span></div>
