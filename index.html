@@ -1591,10 +1591,10 @@ function ltOf(p, LT) {
 // ---- рыночная стоимость по результатам ----
 // Считается по регулярным сезонам Master League и Excellence League (все сезоны, без плей-офф и стыков).
 // Каждая строка сезона даёт очки по роли игрока в том сезоне (в 5x5 CM и ST — нападающие):
-// действия с мячом + результат команды + рейтинг матчей; Excellence — 70% от Master, вратари — 80%.
+// действия с мячом + результат команды + рейтинг матчей; Excellence — 60% от Master, вратари — 80%.
 const VALUE = {base: 1, scale: 0.8, min: 0.5,
   win: 0.4, draw: 0.15, rating: 0.6, ratingAvg: 6.5,
-  league: {master: 1, excellence: 0.7},
+  league: {master: 1, excellence: 0.6},
   role: {
     FWD:  {name: 'Forward',    k: 1,   g: 1.0, a: 0.8, passes: 0.010, def: 0.05},
     WING: {name: 'Winger',     k: 1,   g: 0.9, a: 1.0, passes: 0.012, def: 0.05},
@@ -1609,7 +1609,7 @@ function careers() {
   if (CAR && CAR.all.length === all.length && CAR.all.every((x, i) => x[1] === all[i][1])) return CAR;
   const byUser = {}, byName = {}, pid = {}, V = VALUE;
   for (const [c, M] of all) {
-    const lk = V.league[c] ?? 0.7;
+    const lk = V.league[c] ?? 0.6;
     for (const t of M.teams || []) for (const r of t.roster || []) if (r[1] && r[3]) pid[r[3]] = r[1].toLowerCase();
     for (const x of M.rows) {
       if (!x.apps) continue;
@@ -1714,7 +1714,7 @@ function openPlayer(id) {
         <div><b>${num(h.gk)}</b><span>Saves</span></div>
         <div><b>${h.winrate != null ? esc(h.winrate) + '%' : '—'}</b><span>Win rate</span></div>`}
       </div>
-      ${(() => { const v = valueOf(p); return v ? `<p class="muted" style="margin:0 0 14px">Market value from ${v.apps} Master / Excellence League ${v.apps === 1 ? 'match' : 'matches'} · main role <b>${esc(v.name)}</b> (${esc(v.pos)}) · average rating ${v.rating.toFixed(2)}: ${esc(valTxt(v))}. Excellence League counts 70% of Master League.</p>`
+      ${(() => { const v = valueOf(p); return v ? `<p class="muted" style="margin:0 0 14px">Market value from ${v.apps} Master / Excellence League ${v.apps === 1 ? 'match' : 'matches'} · main role <b>${esc(v.name)}</b> (${esc(v.pos)}) · average rating ${v.rating.toFixed(2)}: ${esc(valTxt(v))}. Excellence League counts 60% of Master League.</p>`
         : '<p class="muted" style="margin:0 0 14px">No Master / Excellence League matches yet, so no market value.</p>'; })()}
       ${prof ? `<a class="btn" href="${esc(prof)}" target="_blank" rel="noopener">Strikers Hub profile ↗</a>`
              : `<span class="muted">No Strikers Hub stats for this player yet.</span>`}
