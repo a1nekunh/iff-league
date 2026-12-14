@@ -135,6 +135,7 @@ section{padding:56px 0}
 .card .ovr b{display:block;font-size:1.875rem;font-weight:900}
 .card .ovr span{display:block;margin-top:5px;font-size:1rem;font-weight:700;color:var(--mut);letter-spacing:.08em}
 .card .row1 img{width:34px;height:34px;object-fit:contain;filter:drop-shadow(0 1px 3px rgba(0,0,0,.6))}
+.card .row1 .mlg.cl34{width:34px;height:34px;font-size:.8125rem}
 .capb{font-weight:900;font-size:1rem;padding:3px 8px;border-radius:2px;background:var(--hot);color:var(--ink)}
 /* портрет: скруглённый квадрат, лицо — ровно в центре */
 .card .ava{position:relative;overflow:hidden;margin:2px auto 6px;width:128px;height:128px;border-radius:2px;display:grid;place-items:center;
@@ -233,6 +234,7 @@ footer a{color:var(--hot)}
 
 /* Master League */
 .mlg{display:inline-grid;place-items:center;flex:none;width:22px;height:22px;border-radius:2px;font-size:0.875rem;font-weight:900;color:#fff;letter-spacing:.02em;box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}
+.mlg.sm{width:28px;height:28px;font-size:.75rem}
 .mlg.md{width:44px;height:44px;border-radius:2px;font-size:1.1875rem}
 .mlg.lg{width:96px;height:96px;border-radius:2px;font-size:2.25rem}
 img.mlg.im{object-fit:contain;width:26px;height:26px;padding:2px;border-radius:2px;background:#dfe5ee;box-shadow:0 1px 3px rgba(0,0,0,.4)}
@@ -736,13 +738,13 @@ function face(p) {
 const cvars = c => c ? `--c1:${c.c1};--c2:${c.c2};--tc:${c.tc}` : '--c1:#334155;--c2:#1e293b;--tc:#64748b';
 
 function card(p, big) {
-  const h = H(p) || {};
-  return `<div class="card ${p.captain ? 'cap' : ''}" style="${cvars(p.club)}" ${big ? '' : `data-p="${esc(p.id)}"`}>
+  const h = H(p) || {}, t = mainTeam(p);
+  return `<div class="card ${p.captain ? 'cap' : ''}" style="${t ? tvars(t) : cvars(null)}" ${big ? '' : `data-p="${esc(p.id)}"`}>
     <div class="row1"><div class="ovr"><b>${esc(h.pos || '—')}</b><span>POSITION</span></div>
-      <div style="text-align:right">${p.club ? logo(p.club, '') : ''}</div></div>
+      <div style="text-align:right">${t ? mlogo(t, 'cl34') : ''}</div></div>
     <div class="ava">${face(p)}</div>
     <div class="nm" title="${esc(p.name)}"><span class="nmt">${esc(p.name)}</span>${p.captain ? '<span class="capb">CAPTAIN</span>' : ''}</div>
-    <div class="cl">${p.club ? `<span class="cln" title="${esc(p.club.name)}">${esc(p.club.name)}</span>` : '<span class="badge">Free agent</span>'}${p.ban ? ' <span class="ban" title="Transfer ban until ' + esc(when(p.ban)) + '">BAN</span>' : ''}</div>
+    <div class="cl">${t ? `<span class="cln" title="${esc(t.name)} · ${esc(t.grp)}">${esc(t.name)}</span>` : '<span class="badge">No league team</span>'}${p.ban ? ' <span class="ban" title="Transfer ban until ' + esc(when(p.ban)) + '">BAN</span>' : ''}</div>
     <div class="mini">${isGK(h)
       ? `<div style="grid-column:1/-1"><b>${num(h.gk)}</b><span>SAVES</span></div>`
       : `<div><b>${num(h.goals)}</b><span>GOALS</span></div>
@@ -1571,10 +1573,10 @@ function leagueTeams() {
     for (const M of [compDefault(c)]) {
       if (!M) continue;
       const grp = C.name;
-      for (const t of M.teams || []) teams.push({id: c + '/' + M.season + '/' + t.key, name: t.name, grp});
+      for (const t of M.teams || []) teams.push({id: c + '/' + M.season + '/' + t.key, name: t.name, grp, logo: t.logo, color: t.color, href: `#/${c}/${M.season}/${t.key}`, roster: t.roster || []});
       for (const r of M.rows) for (const n of [r.name, r.user]) if (n) (by[String(n).toLowerCase()] ||= new Set()).add(c + '/' + M.season + '/' + r.team);
       // заявка на Хабе: кто ещё не играл, тоже в команде
-      for (const t of M.teams || []) for (const [n, u] of t.roster || []) for (const x of [n, u]) if (x) (by[String(x).toLowerCase()] ||= new Set()).add(c + '/' + M.season + '/' + t.key);
+      for (const t of M.teams || []) for (const [n, u, , pid] of t.roster || []) for (const x of [n, u, pid && 'pid:' + pid]) if (x) (by[String(x).toLowerCase()] ||= new Set()).add(c + '/' + M.season + '/' + t.key);
     }
   }
   return {teams, by};
@@ -1582,9 +1584,24 @@ function leagueTeams() {
 // id команд основного чемпионата, за которые играл участник драфта (по нику из драфта, показываемому нику, нику на Хабе)
 function ltOf(p, LT) {
   const s = new Set();
-  for (const n of [p.key, p.name.toLowerCase(), (H0(p) || {}).hubName?.toLowerCase()]) for (const id of (n && LT.by[n]) || []) s.add(id);
+  const pr = String((H0(p) || {}).profile || '').split('/').pop();   // id профиля на Хабе — надёжнее ника
+  for (const n of [p.key, p.name.toLowerCase(), (H0(p) || {}).hubName?.toLowerCase(), pr && 'pid:' + pr]) for (const id of (n && LT.by[n]) || []) s.add(id);
   return s;
 }
+// Основная команда участника (Master / Excellence): сначала та, в чьей заявке на Хабе он сейчас, Master раньше Excellence
+let LTC = null;
+function mainTeam(p) {
+  const ms = Object.keys(COMPS).map(compDefault);
+  if (!LTC || LTC.ms.some((x, i) => x !== ms[i])) LTC = {ms, LT: leagueTeams()};
+  const ids = ltOf(p, LTC.LT);
+  if (!ids.size) return null;
+  const names = [p.key, p.name.toLowerCase(), (H0(p) || {}).hubName?.toLowerCase()].filter(Boolean), pr = String((H0(p) || {}).profile || '').split('/').pop();
+  const inRoster = t => t.roster.some(r => (pr && r[3] === pr) || r.some((x, i) => i < 2 && x && names.includes(String(x).toLowerCase())));
+  const ts = LTC.LT.teams.filter(t => ids.has(t.id));
+  return ts.find(inRoster) || ts[0];
+}
+const tvars = t => { const c = /^#[0-9a-f]{3,8}$/i.test(t.color || '') ? t.color : '#334155';
+  return `--c1:${c};--c2:color-mix(in srgb,${c} 45%,#000);--tc:${c}`; };
 function drawGrid() {
   const LT = leagueTeams(), idx = Object.fromEntries(LT.teams.map((t, i) => [t.id, i])), lt = new Map();
   for (const p of S.players) lt.set(p, ltOf(p, LT));
@@ -1613,14 +1630,14 @@ function openPlayer(id) {
   if (!p) return;
   const h = H(p) || {};
   const prof = h.profile ? (h.profile.startsWith('http') ? h.profile : HUB + '/profile/' + h.profile) : null;
-  const same = p.club ? p.club.players.filter(x => x !== p) : [];
+  const same = p.club ? p.club.players.filter(x => x !== p) : [], t = mainTeam(p);
   $('mbox').innerHTML = `<button class="x" id="x" aria-label="Close">×</button>
     <div>${card(p, true)}</div>
     <div>
       <div class="muted">${p.captain ? 'Captain' : 'Player'}${h.pos ? ' · ' + esc(h.pos) : ''}${R(p) && R(p).num != null ? ' · #' + esc(R(p).num) : ''}</div>
       <h2 style="margin:2px 0 4px;font-size:2.125rem">${esc(p.name)}</h2>
-      <div>${p.club ? `<a href="#/club/${p.club.id}" style="color:var(--hot);font-weight:700;display:inline-flex;gap:8px;align-items:center">${logo(p.club, 'ico')}${esc(p.club.name)}</a>` : '<span class="badge">Free agent — not sold in the draft</span>'}
-        ${h.club ? `<span class="muted"> · Strikers Hub club: ${esc(h.club)}</span>` : ''}
+      <div>${t ? `<a href="${esc(t.href)}" style="color:var(--hot);font-weight:700;display:inline-flex;gap:8px;align-items:center">${mlogo(t, 'sm')}${esc(t.name)}</a> <span class="muted">· ${esc(t.grp)}</span>` : '<span class="badge">Not in Master / Excellence</span>'}
+        <div class="muted" style="margin-top:4px">Draft: ${p.club ? `<a href="#/club/${p.club.id}">${esc(p.club.name)}</a>` : 'free agent, not sold'}</div>
         ${h.hubName ? `<div class="muted">On Strikers Hub as <b>${esc(h.hubName)}</b></div>` : ''}</div>
       <div class="kv">
         <div><b>${p.price != null ? m(p.price) : '—'}</b><span>${p.captain ? 'Captain value' : p.moved ? 'Transfer fee' : 'Draft price'}</span></div>
@@ -1636,7 +1653,7 @@ function openPlayer(id) {
       </div>
       ${prof ? `<a class="btn" href="${esc(prof)}" target="_blank" rel="noopener">Strikers Hub profile ↗</a>`
              : `<span class="muted">No Strikers Hub stats for this player yet.</span>`}
-      ${same.length ? `<p class="muted" style="margin-top:18px">Teammates: ${same.map(x => esc(x.name)).join(', ')}</p>` : ''}
+      ${same.length ? `<p class="muted" style="margin-top:18px">Draft teammates: ${same.map(x => esc(x.name)).join(', ')}</p>` : ''}
     </div>`;
   $('modal').classList.add('on');
   $('x').onclick = closeModal;
