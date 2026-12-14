@@ -1090,7 +1090,7 @@ function masterPage() {
   if (!M) return `<div class="wrap"><p class="empty">No data for this competition yet.</p></div>`;
   const t = M.tournament, d = draftMap(), champ = t.champion ? MT(t.champion) : null, done = !t.champion ? 0 : 1;
   const pm = M.matches.filter(played), goals = pm.reduce((s, m) => s + m.hs + m.as, 0), maxApps = Math.max(0, ...M.P.map(x => x.apps)), minApps = Math.min(5, Math.max(1, Math.ceil(maxApps / 2)));
-  const next = M.matches.filter(m => !played(m)).sort((a, b) => new Date(a.at) - new Date(b.at))[0], lt = M.table[0] ? MT(M.table[0][0]) : null;
+  const up = M.matches.filter(m => !played(m)).sort((a, b) => new Date(a.at) - new Date(b.at)), next = up.find(m => new Date(m.at) > Date.now() - 36e5) || up[0], lt = M.table[0] ? MT(M.table[0][0]) : null;
   const by = (k, f = () => true) => M.P.filter(f).sort((a, b) => b[k] - a[k] || a.name.localeCompare(b.name, 'en', {sensitivity: 'base'}));
   const lead = k => { const l = by(k); return l.filter(x => x[k] === l[0][k]); };
   const names = l => l.map(x => esc(x.name)).join(', ');
