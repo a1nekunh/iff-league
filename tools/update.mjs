@@ -322,14 +322,14 @@ function seasonPlayers(L, ms, old) {
     for (const [team, name, user, pos, g, a, p, sv, df, r] of ms[m[1]]) {
       const mine = team === m[3] ? m[5] : m[6], theirs = team === m[3] ? m[6] : m[5];
       const k = (user || name).toLowerCase() + '|' + team;
-      const x = agg[k] || (agg[k] = { name, user, team, pos: {}, apps: 0, w: 0, d: 0, g: 0, a: 0, p: 0, df: 0, sv: 0, rs: 0 });
+      const x = agg[k] || (agg[k] = { name, user, team, pos: {}, apps: 0, w: 0, d: 0, g: 0, a: 0, p: 0, df: 0, sv: 0, rs: 0, cs: 0 });
       x.name = name; if (pos) x.pos[pos] = (x.pos[pos] || 0) + 1;
       x.apps++; x.w += mine > theirs ? 1 : 0; x.d += mine === theirs ? 1 : 0;
-      x.g += g; x.a += a; x.p += p; x.df += df; x.sv += sv; x.rs += r;
+      x.g += g; x.a += a; x.p += p; x.df += df; x.sv += sv; x.rs += r; x.cs += theirs === 0 ? 1 : 0;   // игра на ноль
     }
   }
   return Object.entries(agg).map(([k, x]) => [x.name, x.user, x.team, Object.entries(x.pos).sort((a, b) => b[1] - a[1])[0]?.[0] || '',
-    x.apps, x.w, x.d, x.g, x.a, x.p, x.df, x.sv, Math.round(x.rs / x.apps * 100) / 100, num[k] ?? null])
+    x.apps, x.w, x.d, x.g, x.a, x.p, x.df, x.sv, Math.round(x.rs / x.apps * 100) / 100, num[k] ?? null, x.cs])
     .sort((a, b) => a[2].localeCompare(b[2]) || b[7] - a[7] || a[0].localeCompare(b[0]));
 }
 

@@ -660,15 +660,15 @@ function parseMaster(j, season) {
     const T = {};
     for (const t of j.teams || []) T[t.key] = t;
     const matches = (j.matches || []).map(([r, id, at, home, away, hs, as, st]) => ({r, id, at, home, away, hs, as, tech: st === 0, df: st === 2}));
-    const rows = (j.players || []).map(([name, user, team, pos, apps, w, d, goals, assists, passes, def, saves, rating, num]) =>
-      ({name, user, team, pos, apps, w, d, goals, assists, passes, def, saves, rating, num}));
+    const rows = (j.players || []).map(([name, user, team, pos, apps, w, d, goals, assists, passes, def, saves, rating, num, cs]) =>
+      ({name, user, team, pos, apps, w, d, goals, assists, passes, def, saves, rating, num, cs: cs || 0}));
     // Игрок мог сыграть за две команды — в статистике сезона складываем его строки
     const P = {};
     for (const x of rows) {
       const k = (x.user || x.name).toLowerCase();
       const p = P[k] || (P[k] = {k, name: x.name, user: x.user, pos: x.pos, teams: [], apps: 0, w: 0, d: 0, goals: 0, assists: 0, passes: 0, def: 0, saves: 0, rs: 0, top: 0});
       p.teams.push(x.team);
-      for (const f of ['apps', 'w', 'd', 'goals', 'assists', 'passes', 'def', 'saves']) p[f] += x[f];
+      for (const f of ['apps', 'w', 'd', 'goals', 'assists', 'passes', 'def', 'saves', 'cs']) p[f] = (p[f] || 0) + x[f];
       p.rs += x.rating * x.apps;
       if (x.apps > p.top) { p.top = x.apps; p.pos = x.pos; p.name = x.name; }
     }
@@ -751,7 +751,7 @@ function card(p, big) {
       <div><b>${num(h.assists)}</b><span>AST</span></div>
       <div><b>${num(h.matches)}</b><span>APPS</span></div>`}
     </div>
-    <div class="price"><b>${p.price != null ? m(p.price) : '—'}</b><span>${p.captain ? 'captain value' : p.moved ? 'transfer fee' : p.club ? 'draft price' : 'unsold'}</span></div>
+    ${(() => { const v = valueOf(p); return `<div class="price" title="${v ? esc(v.name + ': ' + valTxt(v)) : 'No Master / Excellence League matches yet'}"><b>${v ? m(v.total) : '—'}</b><span>${v ? 'market value' : 'no league games'}</span></div>`; })()}
   </div>`;
 }
 
@@ -939,12 +939,12 @@ function clubPage(id) {
       <div><b>${m(c.budget - c.spent)}</b><span>Left</span></div><div><b>${c.players.length}</b><span>Players</span></div></div>
     </div></section>
     <section><div class="sh"><h3>Squad</h3></div><div class="cards">${c.players.map(p => card(p)).join('')}</div></section>
-    <section><div class="sh"><h3>Prices</h3></div><div class="tw"><table><thead><tr><th>Player</th><th>Pos</th><th class="r">Games</th><th class="r">Goals</th><th class="r">Assists</th><th class="r">Saves</th><th class="r">Price</th></tr></thead><tbody>
+    <section><div class="sh"><h3>Prices</h3></div><div class="tw"><table><thead><tr><th>Player</th><th>Pos</th><th class="r">Games</th><th class="r">Goals</th><th class="r">Assists</th><th class="r">Saves</th><th class="r">Draft price</th><th class="r">Value</th></tr></thead><tbody>
     ${c.players.map(p => { const h = H(p) || {}; const gk = isGK(h), e = '<td class="r"></td>';
       return `<tr class="click" data-p="${esc(p.id)}"><td><b>${esc(p.name)}</b>${p.captain ? ' <span class="capb">C</span>' : ''}</td>
       <td>${num(h.pos)}</td>${gk ? e + e + e + `<td class="r">${num(h.gk)}</td>`
-        : `<td class="r">${num(h.matches)}</td><td class="r">${num(h.goals)}</td><td class="r">${num(h.assists)}</td>` + e}<td class="r"><b>${m(p.price)}</b></td></tr>`; }).join('')}
-    <tr><td colspan="6"><b>Total</b></td><td class="r"><b>${m(c.value)}</b></td></tr>
+        : `<td class="r">${num(h.matches)}</td><td class="r">${num(h.goals)}</td><td class="r">${num(h.assists)}</td>` + e}<td class="r">${m(p.price)}</td><td class="r"><b>${m(valueOf(p)?.total)}</b></td></tr>`; }).join('')}
+    <tr><td colspan="6"><b>Total</b></td><td class="r">${m(c.value)}</td><td class="r"><b>${m(c.players.reduce((s, p) => s + (valueOf(p)?.total || 0), 0))}</b></td></tr>
     </tbody></table></div></section>
     ${L ? `<section class="grid2" style="align-items:start">
       <div><div class="sh"><h3>Fixtures</h3><span class="muted">${esc(TZL)}</span></div>${scheduleHtml(mt => (mt.home === c.id || mt.away === c.id) && !played(mt))
@@ -1561,7 +1561,7 @@ function playersPage() {
         for (const t of LT.teams) if (n[t.id] || filt.lt === t.id) (g[t.grp] ||= []).push(t);  // команды без участников драфта не показываем
         return Object.entries(g).map(([n, ts]) => `<optgroup label="${esc(n)}">${ts.map(t => `<option value="${esc(t.id)}" ${filt.lt === t.id ? 'selected' : ''}>${esc(t.name)}</option>`).join('')}</optgroup>`).join(''); })()}
         <option value="none" ${filt.lt === 'none' ? 'selected' : ''}>Not in Master / Excellence</option></select>
-      <select id="sort">${[['price', 'Price'], ['lt', 'Master / Excellence team'], ['goals', 'Goals'], ['assists', 'Assists'], ['matches', 'Matches'], ['gk', 'Saves'], ['winrate', 'Win rate'], ['name', 'Name']].map(([v, l]) => `<option value="${v}" ${filt.sort === v ? 'selected' : ''}>Sort: ${l}</option>`).join('')}</select>
+      <select id="sort">${[['price', 'Market value'], ['lt', 'Master / Excellence team'], ['goals', 'Goals'], ['assists', 'Assists'], ['matches', 'Matches'], ['gk', 'Saves'], ['winrate', 'Win rate'], ['name', 'Name']].map(([v, l]) => `<option value="${v}" ${filt.sort === v ? 'selected' : ''}>Sort: ${l}</option>`).join('')}</select>
     </div>
     <div class="cards" id="grid"></div></section></div>`;
 }
@@ -1588,6 +1588,54 @@ function ltOf(p, LT) {
   for (const n of [p.key, p.name.toLowerCase(), (H0(p) || {}).hubName?.toLowerCase(), pr && 'pid:' + pr]) for (const id of (n && LT.by[n]) || []) s.add(id);
   return s;
 }
+// ---- рыночная стоимость по результатам ----
+// Считается по регулярным сезонам Master League и Excellence League (все сезоны, без плей-офф и стыков).
+// Роль — по позиции, на которой игрок провёл больше всего матчей лиги: в 5x5 CM и ST — нападающие.
+const VALUE = {base: 2,
+  FWD: {name: 'Forward', g: 2, a: 1.5}, WING: {name: 'Winger', a: 2, g: 1.5},
+  DEF: {name: 'Defender', cs: 6, a: 2}, GK: {name: 'Goalkeeper', sv: 0.6, cs: 6}};
+const VLAB = {g: ['goal', 'goals'], a: ['assist', 'assists'], cs: ['clean sheet', 'clean sheets'], sv: ['save', 'saves']};
+const roleOf = pos => pos === 'GK' ? 'GK' : /^(CB|LB|RB|LWB|RWB|SW)$/.test(pos || '') ? 'DEF' : /^(LW|RW|LM|RM)$/.test(pos || '') ? 'WING' : 'FWD';
+let CAR = null;
+function careers() {
+  const all = []; for (const C of Object.values(COMPS)) for (const s of C.seasons || []) if (C.ms?.[s.id]) all.push(C.ms[s.id]);
+  if (CAR && CAR.all.length === all.length && CAR.all.every((x, i) => x === all[i])) return CAR;
+  const byUser = {}, byName = {}, pid = {};
+  for (const M of all) {
+    for (const t of M.teams || []) for (const r of t.roster || []) if (r[1] && r[3]) pid[r[3]] = r[1].toLowerCase();
+    for (const x of M.rows) {
+      const u = (x.user || '').toLowerCase(), n = x.name.toLowerCase();
+      const c = (u && byUser[u]) || (!u && byName[n]) || {apps: 0, g: 0, a: 0, sv: 0, cs: 0, pos: {}, seasons: 0};
+      if (u) byUser[u] = c; if (!byName[n]) byName[n] = c;
+      c.apps += x.apps; c.g += x.goals; c.a += x.assists; c.sv += x.saves; c.cs += x.cs || 0;
+      if (x.pos && x.pos !== '—') c.pos[x.pos] = (c.pos[x.pos] || 0) + x.apps;
+    }
+  }
+  return CAR = {all, byUser, byName, pid};
+}
+// Карьера участника драфта в лигах: по id профиля на Хабе, нику на Хабе, нику в драфте
+function careerOf(p) {
+  const K = careers(), h = H0(p) || {}, pr = String(h.profile || '').split('/').pop();
+  const names = [p.key, p.name.toLowerCase(), h.hubName?.toLowerCase()].filter(Boolean);
+  return (pr && K.byUser[K.pid[pr]]) || names.map(n => K.byUser[n]).find(Boolean) || names.map(n => K.byName[n]).find(Boolean) || null;
+}
+function valueOf(p) {
+  const K = careers();
+  if (p._v && p._v.k === K) return p._v.v;
+  const c = careerOf(p);
+  let v = null;
+  if (c && c.apps) {
+    const pos = Object.entries(c.pos).sort((a, b) => b[1] - a[1])[0]?.[0] || (H(p) || {}).pos, role = roleOf(pos), R = VALUE[role];
+    const have = {g: c.g, a: c.a, cs: c.cs, sv: c.sv};
+    const parts = Object.keys(VLAB).filter(f => R[f]).map(f => ({f, n: have[f], rate: R[f], sum: have[f] * R[f]}))
+      .sort((x, y) => R[y.f] - R[x.f]);
+    v = {role, name: R.name, pos, apps: c.apps, parts, total: VALUE.base + parts.reduce((s, x) => s + x.sum, 0)};
+  }
+  p._v = {k: K, v};
+  return v;
+}
+const valTxt = v => v.parts.map(x => `${x.n} ${VLAB[x.f][x.n === 1 ? 0 : 1]} × ${m(x.rate)}`).join(' + ') + ` + ${m(VALUE.base)} base`;
+
 // Основная команда участника (Master / Excellence): сначала та, в чьей заявке на Хабе он сейчас, Master раньше Excellence
 let LTC = null;
 function mainTeam(p) {
@@ -1615,7 +1663,7 @@ function drawGrid() {
   const k = filt.sort, hv = (p, f) => +((H(p) || {})[f] ?? -1);
   list.sort((a, b) => k === 'name' ? a.name.localeCompare(b.name)
     : k === 'lt' ? first(a) - first(b) || (b.price ?? -1) - (a.price ?? -1) || a.name.localeCompare(b.name)
-    : k === 'price' ? (b.price ?? -1) - (a.price ?? -1) || a.name.localeCompare(b.name)
+    : k === 'price' ? (valueOf(b)?.total ?? -1) - (valueOf(a)?.total ?? -1) || a.name.localeCompare(b.name)
     : hv(b, k) - hv(a, k) || (b.price ?? -1) - (a.price ?? -1));
   // При сортировке по команде лиги — заголовок над каждой командой
   let prev = -1;
@@ -1640,6 +1688,7 @@ function openPlayer(id) {
         <div class="muted" style="margin-top:4px">Draft: ${p.club ? `<a href="#/club/${p.club.id}">${esc(p.club.name)}</a>` : 'free agent, not sold'}</div>
         ${h.hubName ? `<div class="muted">On Strikers Hub as <b>${esc(h.hubName)}</b></div>` : ''}</div>
       <div class="kv">
+        <div><b>${valueOf(p) ? m(valueOf(p).total) : '—'}</b><span>Market value</span></div>
         <div><b>${p.price != null ? m(p.price) : '—'}</b><span>${p.captain ? 'Captain value' : p.moved ? 'Transfer fee' : 'Draft price'}</span></div>
         ${p.ban ? `<div><b style="font-size:1.1875rem">${esc(when(p.ban))}</b><span>Transfer ban until</span></div>` : ''}
         ${isGK(h) ? `<div><b>${num(h.gk)}</b><span>IFF saves</span></div>` : `
@@ -1651,6 +1700,8 @@ function openPlayer(id) {
         <div><b>${num(h.gk)}</b><span>Saves</span></div>
         <div><b>${h.winrate != null ? esc(h.winrate) + '%' : '—'}</b><span>Win rate</span></div>`}
       </div>
+      ${(() => { const v = valueOf(p); return v ? `<p class="muted" style="margin:0 0 14px">Market value — valued as a <b>${esc(v.name)}</b> (${esc(v.pos)}) over ${v.apps} Master / Excellence League ${v.apps === 1 ? 'match' : 'matches'}: ${esc(valTxt(v))}.</p>`
+        : '<p class="muted" style="margin:0 0 14px">No Master / Excellence League matches yet, so no market value.</p>'; })()}
       ${prof ? `<a class="btn" href="${esc(prof)}" target="_blank" rel="noopener">Strikers Hub profile ↗</a>`
              : `<span class="muted">No Strikers Hub stats for this player yet.</span>`}
       ${same.length ? `<p class="muted" style="margin-top:18px">Draft teammates: ${same.map(x => esc(x.name)).join(', ')}</p>` : ''}
