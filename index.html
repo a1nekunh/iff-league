@@ -524,7 +524,7 @@ const CLUBS = [
 // Группы позиций для фильтра
 // Как показывать игрока, если в базе драфта ник записан иначе (ключ — ник из базы в нижнем регистре)
 const RENAME = {'kevinfo': 'Kevinko'};
-const POS = {GK:['GK'], DEF:['CB','LB','RB'], MID:['CM','LM','RM','CDM','CAM'], ATT:['LW','RW','ST','CF']};
+const POS = {GK:['GK'], DEF:['CB','LB','RB','LWB','RWB'], ATT:['CM','LM','RM','CDM','CAM','LW','RW','ST','CF']};   // в 5x5 полузащитники — тоже атака
 
 let S = null;        // состояние: clubs, players
 let hub = {};        // статистика Strikers Hub по имени (нижний регистр)
@@ -1554,7 +1554,7 @@ function fridayPage(id) {
 }
 
 function playersPage() {
-  const chips = [['', 'All'], ['CAP', 'Captains'], ['GK', 'Goalkeepers'], ['DEF', 'Defenders'], ['MID', 'Midfielders'], ['ATT', 'Attackers']];
+  const chips = [['', 'All'], ['CAP', 'Captains'], ['GK', 'Goalkeepers'], ['DEF', 'Defenders'], ['ATT', 'Attackers']];
   return `<div class="wrap"><section>
     <div class="sh"><h3>All players</h3><span class="muted" id="cnt"></span></div>
     <div class="tools">
