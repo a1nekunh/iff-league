@@ -489,7 +489,7 @@ footer{border-top:1px solid var(--line)}
   #pix{display:none}
 }
 </style>
-<link rel="stylesheet" href="account.css?v=4">
+<link rel="stylesheet" href="account.css?v=5">
 </head>
 <body>
 <div id="bgfx" aria-hidden="true"><i></i><i></i></div>
@@ -506,6 +506,7 @@ footer{border-top:1px solid var(--line)}
     <a href="#/players" data-r="players">Players</a>
     <a href="#/transfers" data-r="transfers">Transfers</a>
     <a href="#/scrims" data-r="scrims" hidden>Scrims</a>
+    <a href="#/guide" data-r="guide" hidden>Guide</a>
     <a href="#/my" data-r="my" hidden>Sign in</a>
   </nav>
 </div></header>
@@ -528,8 +529,9 @@ footer{border-top:1px solid var(--line)}
 <script src="vendor/ScrollTrigger.min.js"></script>
 <script src="vendor/ScrollSmoother.min.js"></script>
 <script src="vendor/SplitText.min.js"></script>
-<script src="account.js?v=3"></script>
-<script src="scrims.js?v=2"></script>
+<script src="account.js?v=4"></script>
+<script src="scrims.js?v=3"></script>
+<script src="guide.js?v=1"></script>
 
 <script>
 'use strict';
@@ -2027,6 +2029,7 @@ function route() {
   else if (page === 'club') app.innerHTML = clubPage(decodeURIComponent(arg));
   else if (page === 'fc') { app.innerHTML = fcPage(decodeURIComponent(arg)); bindAccount(); }
   else if (page === 'my') { app.innerHTML = accountPage(); bindAccount(); bindLink(); }
+  else if (page === 'guide') app.innerHTML = guidePage();
   else if (page === 'scrims') { app.innerHTML = scrimsPage(arg); bindScrims(); }
   else if (page === 'transfers') { app.innerHTML = transfersPage(); bindTransfers(); }
   else if (page === 'players') {

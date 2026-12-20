@@ -29,7 +29,8 @@ async function loadScrims() {
   scNav();
 }
 function scNav() {
-  const a = $('nav').querySelector('[data-r="scrims"]'), n = scTodo();
+  const a = $('nav').querySelector('[data-r="scrims"]'), g = $('nav').querySelector('[data-r="guide"]'), n = scTodo();
+  if (g) g.hidden = !SC.on;
   if (a) { a.hidden = !SC.on; a.innerHTML = 'Scrims' + (n ? ` <b class="cnt">${n}</b>` : ''); }
 }
 // Новое состояние; если соперник нашёлся — зовём капитана в комнату
@@ -71,7 +72,7 @@ function scrimsPage(arg) {
   if (arg) return roomPage(+arg);
   const st = SC.st, host = ME?.role === 'host';
   return `<div class="wrap"><section><div class="sh"><h3>Scrims</h3><span class="muted">Prime time: ${scHoursText()}</span></div>
-    <div class="grid2">${scSearchBox()}<div class="box"><h4>How it works</h4><ol class="schow"><li>The captain presses “Find opponent”. The site pairs two clubs with a close rating.</li><li>Both clubs get a shared chat. Agree on who hosts and send the lobby name and password.</li><li>After the game a captain uploads the stat report from strikersclub.gg.</li><li>The other captain confirms it. Rating and player stats update.</li></ol></div></div></section>
+    <div class="grid2">${scSearchBox()}<div class="box"><h4>How it works</h4><p><a class="lnk" href="#/guide">Step-by-step guide with pictures</a></p><ol class="schow"><li>The captain presses “Find opponent”. The site pairs two clubs with a close rating.</li><li>Both clubs get a shared chat. Agree on who hosts and send the lobby name and password.</li><li>After the game a captain uploads the stat report from strikersclub.gg.</li><li>The other captain confirms it. Rating and player stats update.</li></ol></div></div></section>
     <section><div class="sh"><h3>${scMonth(st.season)}</h3><span class="muted">Season ends on ${scLast(st.season)}</span></div>${st.table.length ? `<div class="box tscroll">${scTable(st.table)}</div>` : '<p class="empty">No rated matches this season yet.</p>'}
       <p class="muted">A new season starts on the 1st of every month: every club is back at 1000. A place is given after 5 rated matches.</p></section>
     <section><div class="sh"><h3>Results</h3></div>${st.matches.length ? `<div class="box">${st.matches.map(scRow).join('')}</div>` : '<p class="empty">No matches yet.</p>'}</section>
@@ -99,9 +100,9 @@ function scReportTable(s) {
 }
 function scActions(r) {
   const s = r.scrim, me = SC.st?.me, cap = me?.role === 'captain' && r.side, id = `data-id="${s.id}"`;
-  if (s.status === 'open') return `<div class="box"><h4>After the match</h4><ol class="schow"><li>Open the match page on strikersclub.gg.</li><li>Press “Download stat report”.</li><li>${cap ? 'Upload that file here.' : 'Your captain uploads that file here.'}</li></ol>
-    ${cap ? `<div class="acrow"><label class="btn up">Upload report<input type="file" id="scfile" accept=".json,application/json"></label>${acBtn('sccancel', s.cancel_by && s.cancel_by !== r.side ? 'Agree to cancel' : 'Cancel match', 'no', id + ' data-sure="Cancel this match?"')}</div>
-      <p class="muted">${s.cancel_by === r.side ? 'You asked to cancel. The other captain must agree.' : s.cancel_by ? 'The other captain asks to cancel the match.' : 'Both captains must agree to cancel. If the other club stays silent for 10 minutes, you can cancel alone.'}</p>` : ''}</div>`;
+  if (s.status === 'open') return `<div class="box"><h4>After the match</h4><ol class="schow"><li>Open your match history on strikersclub.gg and press “View results” on this match.</li><li>Press “Download stat report” at the bottom of the page.</li><li>${cap ? 'Upload that file here.' : 'Your captain uploads that file here.'}</li></ol>
+    ${cap ? `<div class="acrow">${me.gid ? `<a class="btn ghost" href="https://strikersclub.gg/players/${encodeURIComponent(me.gid)}" target="_blank" rel="noopener noreferrer">My match history</a>` : ''}<label class="btn up">Upload report<input type="file" id="scfile" accept=".json,application/json"></label>${acBtn('sccancel', s.cancel_by && s.cancel_by !== r.side ? 'Agree to cancel' : 'Cancel match', 'no', id + ' data-sure="Cancel this match?"')}</div>
+      <p><a class="lnk" href="#/guide">How to do it, with pictures</a></p><p class="muted">${s.cancel_by === r.side ? 'You asked to cancel. The other captain must agree.' : s.cancel_by ? 'The other captain asks to cancel the match.' : 'Both captains must agree to cancel. If the other club stays silent for 10 minutes, you can cancel alone.'}</p>` : ''}</div>`;
   if (s.status === 'reported') return `<div class="box"><h4>Confirm the result</h4>${cap && s.by !== r.side ? `<p>The other captain uploaded the report. Compare it with the original before you answer.</p><div class="acrow">${acBtn('scyes', 'Confirm', '', id)}${acBtn('scno', 'Dispute', 'no', id + ' data-sure="Really dispute?"')}</div>` : '<p>Waiting for the other captain.</p>'}<p class="muted">Without an answer the result counts 24 hours after the upload.</p></div>`;
   if (s.status === 'disputed') return `<div class="box"><h4>Disputed</h4><p>The host decides this match.</p>${ME?.role === 'host' ? `<div class="acrow">${acBtn('schyes', 'Count the result', '', id)}${acBtn('schno', 'Annul', 'no', id + ' data-sure="Annul?"')}</div>` : ''}</div>`;
   return '';
@@ -154,7 +155,7 @@ function scLinkBox() {
   if (!SC.on || !acMe()) return '';
   const g = SC.st.me?.gid;
   return `<div class="box"><h4>Game profile</h4><form class="form" id="sclink"><label>Link from strikersclub.gg/players/…<input name="l" value="${g ? 'https://strikersclub.gg/players/' + esc(g) : ''}" placeholder="https://strikersclub.gg/players/123456" autocomplete="off"></label>
-    <button class="btn">${g ? 'Update link' : 'Link profile'}</button><span class="muted">Open any of your match reports and click your name to get this link. Scrim stats are counted by it.</span></form></div>`;
+    <button class="btn">${g ? 'Update link' : 'Link profile'}</button><span class="muted">${g ? `<a class="lnk" href="https://strikersclub.gg/players/${encodeURIComponent(g)}" target="_blank" rel="noopener noreferrer">Check that this page is yours</a>` : 'Open any of your match reports and click your name to get this link.'} <a class="lnk" href="#/guide">Guide with pictures</a></span></form></div>`;
 }
 function bindLink() {
   const f = $('sclink');
