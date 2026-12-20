@@ -55,3 +55,6 @@ textarea{font:inherit;color:inherit}
 @media(max-width:900px){.edit{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:560px){.kits{grid-template-columns:1fr}.fchead .nm{min-width:0}.edkits{gap:4px}.fc .top .kit{width:60px}}
 nav a.on .cnt{background:var(--ink);color:var(--txt)}
+.up{position:relative;overflow:hidden;cursor:pointer}
+.up input{position:absolute;inset:0;width:100%;opacity:0;cursor:pointer;font-size:0}
+.up:focus-within{outline:2px solid var(--cy);outline-offset:2px}

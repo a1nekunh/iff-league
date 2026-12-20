@@ -84,14 +84,38 @@ async function loadAccounts() {
       const r = await fetch(SUPABASE_URL + '/auth/v1/settings', {headers: {apikey: SUPABASE_KEY}});
       if (r.ok) AC.on = !!(await r.json()).external?.discord;
     }
-    if (AC.on) { AC.st = await acRpc('iff_state'); AC.db = true; }
+    if (AC.on) { AC.st = await acRpc('iff_state'); AC.db = true; await acLogos(); }
   } catch (e) { if (e.status === 404) AC.db = false; /* сеть моргнула — остаёмся на прежних данных */ }
   acNav();
+}
+// Логотипы клубов: id → {ver, data}; просим только новые
+const LOGOS = new Map();
+async function acLogos() {
+  const need = (AC.st?.clubs || []).filter(c => c.logo && LOGOS.get(c.id)?.ver !== c.logo).map(c => c.id);
+  try {
+    for (let i = 0; i < need.length; i += 20)
+      for (const l of await acRpc('iff_get_logos', {p_clubs: need.slice(i, i + 20)})) if (/^[A-Za-z0-9+/]+=*$/.test(l.data)) LOGOS.set(l.club, l);
+  } catch (e) { /* без логотипа покажем нарисованный герб */ }
+}
+// Картинку с устройства вписываем в квадрат 200×200 без обрезки: заодно пропадают EXIF и всё лишнее
+async function acPicture(file) {
+  if (file.size > 15e6) throw new Error('The picture is too big: 15 MB at most');
+  let b; try { b = await createImageBitmap(file); } catch (e) { throw new Error('Cannot read this picture. Use PNG, JPG or WebP'); }
+  const N = 200, k = Math.min(N / b.width, N / b.height), cv = document.createElement('canvas'), g = cv.getContext('2d');
+  // большие снимки уменьшаем в два раза за шаг — так чётче
+  let src = b, w = b.width, h = b.height;
+  while (Math.max(w, h) > N * 4) {
+    const t = document.createElement('canvas'); w = t.width = Math.max(1, w >> 1); h = t.height = Math.max(1, h >> 1);
+    t.getContext('2d').drawImage(src, 0, 0, w, h); src = t;
+  }
+  cv.width = cv.height = N; g.imageSmoothingQuality = 'high';
+  g.drawImage(src, (N - b.width * k) / 2, (N - b.height * k) / 2, b.width * k, b.height * k);
+  return cv.toDataURL('image/png').split(',')[1];
 }
 const acMe = () => AC.ses ? AC.st?.me : null;
 const acReady = () => AC.on && AC.db;
 const acClub = id => AC.st?.clubs.find(c => c.id === +id);
-const acSig = () => JSON.stringify([AC.on, AC.db, AC.st, !!AC.ses]);
+const acSig = () => JSON.stringify([AC.on, AC.db, AC.st, !!AC.ses, LOGOS.size]);
 function acNav() {
   const a = $('nav').querySelector('[data-r="my"]'), n = acMe()?.inbox?.length || 0;
   if (a) a.hidden = !acReady();   // пока вход не включён, пункта в меню нет
@@ -124,6 +148,8 @@ function patShapes(p, c) {
   }
 }
 function crestSvg(c, cls = '') {
+  const own = c.pic !== undefined ? c.pic : c.logo && LOGOS.get(c.id)?.data;   // pic — ещё не сохранённый логотип в редакторе
+  if (own) return `<svg class="crest ${cls}" viewBox="0 0 100 110" role="img" aria-label="${esc(c.name || 'Club')} logo"><image href="data:image/png;base64,${own}" y="5" width="100" height="100"/></svg>`;
   const x = c.design?.crest || {}, id = 'ac' + ++acUid, d = (SHAPES[x.shape] || SHAPES.shield)[1], t = c.tag || '';
   return `<svg class="crest ${cls}" viewBox="0 0 100 110" role="img" aria-label="${esc(c.name || 'Club')} crest"><clipPath id="${id}"><path d="${d}"/></clipPath>
     <g clip-path="url(#${id})"><rect width="100" height="110" fill="${hex(x.c1)}"/><g transform="scale(.5 .6875)">${patShapes(x.pat, hex(x.c2))}</g></g>
@@ -221,7 +247,7 @@ function fcPage(arg) {
   const me = acMe(), boss = me?.club === c.id && me.role === 'captain', mine = me?.club === c.id;
   return `<div class="wrap"><section>
     <div class="me fchead" style="--c1:${hex(c.design.home?.c1)}">${crestSvg(c, 'lg')}<div class="nm"><h4>${esc(c.name)}</h4><span class="muted">${esc(c.tag)} · created ${acWhen(c.created)} · <span class="badge">Not in a league</span></span>${c.about ? `<p>${esc(c.about)}</p>` : ''}</div>
-      <div class="acrow">${boss ? '<a class="btn" href="#/fc/edit">Edit club and kits</a>' : ''}${mine && !boss ? acBtn('leave', 'Leave club', 'no', 'data-sure="Leave the club?"') : ''}${ME?.role === 'host' ? acBtn('hostdel', 'Remove club (host)', 'no', `data-id="${c.id}" data-sure="Remove for good?"`) : ''}</div></div></section>
+      <div class="acrow">${boss ? '<a class="btn" href="#/fc/edit">Edit club and kits</a>' : ''}${mine && !boss ? acBtn('leave', 'Leave club', 'no', 'data-sure="Leave the club?"') : ''}${ME?.role === 'host' && c.logo ? acBtn('hostlogo', 'Remove logo (host)', 'no', `data-id="${c.id}" data-sure="Remove logo?"`) : ''}${ME?.role === 'host' ? acBtn('hostdel', 'Remove club (host)', 'no', `data-id="${c.id}" data-sure="Remove for good?"`) : ''}</div></div></section>
     <section><div class="sh"><h3>Kits</h3></div><div class="kits">${Object.keys(KITS).map(k => `<figure class="box">${kitSvg(c, k)}<figcaption>${KITS[k]}</figcaption></figure>`).join('')}</div></section>
     <section><div class="sh"><h3>Squad</h3><span class="muted">${c.players.length} / ${AC.st.max}</span></div><div class="squad">${c.players.map(p => `<div class="box sq">
       ${kitSvg(c, p.pos === 'GK' ? 'gk' : 'home', {only: 1, back: 1, name: p.nick, num: p.num})}
@@ -232,7 +258,8 @@ function fcPage(arg) {
 }
 
 // ---------- редактор клуба ----------
-let ED = null;   // {key, name, tag, about, open, design, tab}
+let ED = null;   // pic: base64 логотипа, null — нарисованный герб, picNew — менялся
+                 // {key, name, tag, about, open, design, tab}
 const acDesign = () => ({sponsor: '', crest: {shape: 'shield', pat: 'halves', c1: '#1d4ed8', c2: '#0f172a', c3: '#ffffff'},
   home: {pat: 'stripes', collar: 'crew', c1: '#1d4ed8', c2: '#0f172a', c3: '#ffffff', shorts: '#0f172a', socks: '#1d4ed8'},
   away: {pat: 'sash', collar: 'v', c1: '#f4f4f0', c2: '#1d4ed8', c3: '#0f172a', shorts: '#f4f4f0', socks: '#f4f4f0'},
@@ -245,8 +272,8 @@ function editorPage(mode) {
   if (mode === 'edit' && me.role !== 'captain') return stop('<p>Only the captain can edit a club.</p><a class="btn" href="#/clubs">All clubs</a>');
   const key = mode === 'new' ? 'new' : 'c' + me.club;
   if (ED?.key !== key) {
-    const c = mode === 'edit' ? acClub(me.club) : null;
-    ED = {key, tab: 'home', name: c?.name || '', tag: c?.tag || '', about: c?.about || '', open: c?.open ?? true, design: c ? JSON.parse(JSON.stringify(c.design)) : acDesign()};
+    const c = mode === 'edit' ? acClub(me.club) : null, pic = c?.logo && LOGOS.get(c.id)?.data || null;
+    ED = {key, tab: 'home', pic, picNew: false, name: c?.name || '', tag: c?.tag || '', about: c?.about || '', open: c?.open ?? true, design: c ? JSON.parse(JSON.stringify(c.design)) : acDesign()};
   }
   return `<div class="wrap"><section><div class="sh"><h3>${mode === 'new' ? 'Create a club' : 'Edit club'}</h3>${mode === 'edit' ? `<a href="#/fc/${me.club}">Back to the club →</a>` : ''}</div>
     <div class="edit"><div class="acol"><div class="box form"><h4>Club</h4>
@@ -259,7 +286,7 @@ function editorPage(mode) {
       <div class="acrow">${acBtn('save', mode === 'new' ? 'Create club' : 'Save changes')}${mode === 'edit' ? acBtn('delclub', 'Delete club', 'no', 'data-sure="Delete for good?"') : ''}</div>
     </div></div></section></div>`;
 }
-const edClub = () => ({name: ED.name, tag: ED.tag.toUpperCase(), design: ED.design});
+const edClub = () => ({name: ED.name, tag: ED.tag.toUpperCase(), design: ED.design, pic: ED.pic});
 function edPreview() {
   const c = edClub(), k = ED.tab === 'crest' ? 'home' : ED.tab, me = acMe();
   $('edprev').innerHTML = `<div class="edtop">${crestSvg(c, 'lg')}<b>${esc(ED.name || 'Your club')}</b></div><div class="edkits">${kitSvg(c, k)}${kitSvg(c, k, {back: 1, name: me?.nick || 'Player', num: 10})}</div><p class="muted">${KITS[k]} kit, front and back</p>`;
@@ -267,11 +294,13 @@ function edPreview() {
 function edSettings() {
   const t = ED.tab, o = ED.design[t], c = edClub();
   const opts = (f, list, draw) => `<div class="pick">${Object.entries(list).map(([k, v]) => `<button type="button" class="${o[f] === k ? 'on' : ''}" aria-pressed="${o[f] === k}" data-ac="edpick" data-f="${f}" data-v="${k}">${draw ? draw(k) : ''}<span>${Array.isArray(v) ? v[0] : v}</span></button>`).join('')}</div>`;
-  const mini = k => { const d = {...c, tag: '', design: {sponsor: '', crest: {}, [t]: {...o, pat: k}}}; return t === 'crest' ? crestSvg({...c, design: {crest: {...o, pat: k}}}) : kitSvg(d, t, {only: 1, back: 1}); };
+  const mini = k => { const d = {...c, tag: '', design: {sponsor: '', crest: {}, [t]: {...o, pat: k}}}; return t === 'crest' ? crestSvg({...c, pic: null, design: {crest: {...o, pat: k}}}) : kitSvg(d, t, {only: 1, back: 1}); };
   const cols = t === 'crest' ? {c1: 'Main', c2: 'Pattern', c3: 'Letters and edge'} : {c1: 'Shirt', c2: 'Pattern', c3: 'Details and text', shorts: 'Shorts', socks: 'Socks'};
-  $('edset').innerHTML = `<div class="edtabs">${Object.entries({...KITS, crest: 'Crest'}).map(([k, v]) => `<button type="button" class="${t === k ? 'on' : ''}" aria-pressed="${t === k}" data-ac="edtab" data-v="${k}">${v}</button>`).join('')}</div>
+  const pic = t === 'crest' && AC.st.logos ? `<h4>Your own logo</h4><div class="acrow"><label class="btn up">${ED.pic ? 'Change picture' : 'Upload picture'}<input type="file" id="edfile" accept="image/png,image/jpeg,image/webp"></label>${ED.pic ? acBtn('nopic', 'Remove', 'ghost') : ''}</div>
+    <p class="muted">${ED.pic ? 'Your logo is used instead of the drawn crest.' : 'PNG, JPG or WebP. A square picture with a transparent background looks best. Or draw a crest below.'}</p>` : '';
+  $('edset').innerHTML = `<div class="edtabs">${Object.entries({...KITS, crest: 'Crest / logo'}).map(([k, v]) => `<button type="button" class="${t === k ? 'on' : ''}" aria-pressed="${t === k}" data-ac="edtab" data-v="${k}">${v}</button>`).join('')}</div>${pic}${t === 'crest' && ED.pic ? '' : `
     <h4>Colours</h4><div class="cols">${Object.entries(cols).map(([k, v]) => `<label><input type="color" data-col="${k}" value="${hex(o[k])}"><span>${v}</span></label>`).join('')}</div>
-    <h4>Pattern</h4>${opts('pat', PATS, mini)}${t === 'crest' ? `<h4>Shape</h4>${opts('shape', SHAPES, k => crestSvg({...c, design: {crest: {...o, shape: k}}}))}` : `<h4>Collar</h4>${opts('collar', COLLARS)}`}`;
+    <h4>Pattern</h4>${opts('pat', PATS, mini)}${t === 'crest' ? `<h4>Shape</h4>${opts('shape', SHAPES, k => crestSvg({...c, pic: null, design: {crest: {...o, shape: k}}}))}` : `<h4>Collar</h4>${opts('collar', COLLARS)}`}`}`;
 }
 function bindAccount() {
   if ($('edprev')) { edPreview(); edSettings(); }
@@ -286,7 +315,7 @@ async function acDo(btn, fn, args, done) {
     const st = await acRpc(fn, args);
     if (st) AC.st = st;
     if (done) toast(done);
-    acNav(); if (!$('edprev')) route();
+    await acLogos(); acNav(); if (!$('edprev')) route();
     return true;
   } catch (e) {
     toast(e.message, true);
@@ -327,9 +356,12 @@ document.addEventListener('click', async e => {
     if (await acDo(b, isNew ? 'iff_create_club' : 'iff_update_club', isNew ? args : {...args, p_open: ED.open}, isNew ? 'Club created' : 'Club saved')) {
       // «Accept applications» при создании: клуб создаётся открытым, закрываем вторым запросом
       if (isNew && !ED.open) await acDo(null, 'iff_update_club', {...args, p_open: false});
+      if (ED.picNew) await acDo(null, 'iff_set_logo', {p_data: ED.pic});
       ED = null; location.hash = '#/fc/' + acMe().club;
     }
   }
+  else if (a === 'nopic') { ED.pic = null; ED.picNew = true; edPreview(); edSettings(); }
+  else if (a === 'hostlogo') acDo(b, 'iff_host_remove_logo', {c: CODE, p_club: id}, 'Logo removed');
   else if (a === 'edtab') { ED.tab = b.dataset.v; edPreview(); edSettings(); }
   else if (a === 'edpick') { ED.design[ED.tab][b.dataset.f] = b.dataset.v; edPreview(); edSettings(); $('edset').querySelector(`[data-f="${b.dataset.f}"][data-v="${b.dataset.v}"]`)?.focus(); }
 });
@@ -342,6 +374,10 @@ document.addEventListener('input', e => {
 });
 document.addEventListener('change', e => {
   const t = e.target;
+  if (t.id === 'edfile' && ED && t.files[0]) {
+    acPicture(t.files[0]).then(p => { if (ED) { ED.pic = p; ED.picNew = true; } }, x => toast(x.message, true)).then(() => { if (ED && $('edprev')) { edPreview(); edSettings(); } });
+    return;
+  }
   if (t.dataset.col && ED) edSettings();   // миниатюры перекрашиваем, когда цвет выбран: иначе закроется палитра
   if (t.dataset.num) acDo(null, 'iff_manage', {p_player: +t.dataset.num, p_act: 'number', p_num: t.value ? +t.value : null}, 'Number saved');
 });
