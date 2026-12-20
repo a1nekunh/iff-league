@@ -3,7 +3,7 @@
 // Изменил кнопку на сайте → поправь её и здесь.
 
 const GD_LANG = {en: 'English', ru: 'Русский', tr: 'Türkçe'};
-let gdLang = acStore('iff_lang') || ((navigator.language || '').slice(0, 2) in GD_LANG ? navigator.language.slice(0, 2) : 'en');
+let gdLang = acStore('iff_guide_lang') || 'en';   // всегда английский, пока человек сам не выберет другой
 if (!(gdLang in GD_LANG)) gdLang = 'en';
 
 // Картинки: сайт лиги (красный) и strikersclub.gg (жёлтый). hit — то, на что нажимать
@@ -126,6 +126,6 @@ function guidePage() {
 }
 document.addEventListener('click', e => {
   const l = e.target.closest('[data-gl]'), s = e.target.closest('[data-gs]');
-  if (l) { gdLang = l.dataset.gl; acStore('iff_lang', gdLang); route(); document.querySelector(`[data-gl="${gdLang}"]`)?.focus({preventScroll: true}); }
+  if (l) { gdLang = l.dataset.gl; acStore('iff_guide_lang', gdLang); route(); document.querySelector(`[data-gl="${gdLang}"]`)?.focus({preventScroll: true}); }
   if (s) { const el = $('gs' + s.dataset.gs); FX.sm ? FX.sm.scrollTo(el, true, 'top 130px') : el.scrollIntoView({behavior: RM.matches ? 'auto' : 'smooth'}); }
 });
