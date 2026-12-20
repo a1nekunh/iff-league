@@ -20,6 +20,9 @@ const scHoursText = () => {
   const s = SC.st; return s.from === s.to ? 'all day' : `${s.from}–${s.to} Kyiv time`;
 };
 
+const scMonth = id => new Date(id + '-15T12:00:00Z').toLocaleDateString('en-GB', {month: 'long', year: 'numeric'});
+const scLast = id => { const [y, m] = id.split('-'); return new Date(Date.UTC(+y, +m, 0, 12)).toLocaleDateString('en-GB', {day: 'numeric', month: 'long'}); };
+
 async function loadScrims() {
   if (!acReady()) return;
   try { scTake(await acRpc('scr_state')); } catch (e) { if (e.status === 404) SC.on = false; }
@@ -69,11 +72,22 @@ function scrimsPage(arg) {
   const st = SC.st, host = ME?.role === 'host';
   return `<div class="wrap"><section><div class="sh"><h3>Scrims</h3><span class="muted">Prime time: ${scHoursText()}</span></div>
     <div class="grid2">${scSearchBox()}<div class="box"><h4>How it works</h4><ol class="schow"><li>The captain presses “Find opponent”. The site pairs two clubs with a close rating.</li><li>Both clubs get a shared chat. Agree on who hosts and send the lobby name and password.</li><li>After the game a captain uploads the stat report from strikersclub.gg.</li><li>The other captain confirms it. Rating and player stats update.</li></ol></div></div></section>
-    <section><div class="sh"><h3>Rating</h3></div>${st.table.length ? `<div class="box tscroll"><table class="sct"><thead><tr><th>#</th><th>Club</th><th>Rating</th><th>P</th><th>W</th><th>D</th><th>L</th><th>Goals</th></tr></thead><tbody>${st.table.map((t, i) => { const n = t.w + t.d + t.l;
-      return `<tr class="${n < 5 ? 'few' : ''}"><td>${n < 5 ? '–' : i + 1}</td><td><a class="scc" href="#/fc/${t.club}">${scLogo(t.club, '')}<b>${esc(t.name)}</b></a></td><td><b>${t.rating}</b></td><td>${n}</td><td>${t.w}</td><td>${t.d}</td><td>${t.l}</td><td>${t.gf}:${t.ga}</td></tr>`; }).join('')}</tbody></table></div><p class="muted">Every club starts at 1000. A place is given after 5 rated matches.</p>` : '<p class="empty">No rated matches yet.</p>'}</section>
+    <section><div class="sh"><h3>${scMonth(st.season)}</h3><span class="muted">Season ends on ${scLast(st.season)}</span></div>${st.table.length ? `<div class="box tscroll">${scTable(st.table)}</div>` : '<p class="empty">No rated matches this season yet.</p>'}
+      <p class="muted">A new season starts on the 1st of every month: every club is back at 1000. A place is given after 5 rated matches.</p></section>
     <section><div class="sh"><h3>Results</h3></div>${st.matches.length ? `<div class="box">${st.matches.map(scRow).join('')}</div>` : '<p class="empty">No matches yet.</p>'}</section>
-    ${st.players.length ? `<section><div class="sh"><h3>Scrim stats</h3></div><div class="box tscroll"><table class="sct"><thead><tr><th>Player</th><th>P</th><th>Wins</th><th>Goals</th><th>Assists</th><th>Passes</th><th>Tackles</th><th>Saves</th></tr></thead><tbody>${st.players.map(p => `<tr><td><span class="scc">${acAva(p)}<b>${esc(p.nick)}</b></span></td><td>${p.games}</td><td>${p.wins}</td><td>${p.goals}</td><td>${p.assists}</td><td>${p.passes}</td><td>${p.tackles}</td><td>${p.saves}</td></tr>`).join('')}</tbody></table></div><p class="muted">Scrim stats are separate from league stats and do not change player values.</p></section>` : ''}
+    ${st.players.length ? `<section><div class="sh"><h3>Scrim stats</h3><span class="muted">${scMonth(st.season)}</span></div><div class="box tscroll"><table class="sct"><thead><tr><th>Player</th><th>P</th><th>Wins</th><th>Goals</th><th>Assists</th><th>Passes</th><th>Tackles</th><th>Saves</th></tr></thead><tbody>${st.players.map(p => `<tr><td><span class="scc">${acAva(p)}<b>${esc(p.nick)}</b></span></td><td>${p.games}</td><td>${p.wins}</td><td>${p.goals}</td><td>${p.assists}</td><td>${p.passes}</td><td>${p.tackles}</td><td>${p.saves}</td></tr>`).join('')}</tbody></table></div><p class="muted">Scrim stats are separate from league stats and do not change player values.</p></section>` : ''}
+    ${st.seasons.length ? `<section><div class="sh"><h3>Past seasons</h3></div>${st.seasons.map(scPast).join('')}</section>` : ''}
     ${host ? `<section><div class="box"><h4>Prime time (host)</h4><form class="acrow" id="schrs"><label>From <input name="f" type="time" value="${st.from}" required></label><label>To <input name="t" type="time" value="${st.to}" required></label><button class="btn">Save</button><span class="muted">Kyiv time. The same time twice means all day.</span></form></div></section>` : ''}</div>`;
+}
+function scTable(list) {
+  return `<table class="sct"><thead><tr><th>#</th><th>Club</th><th>Rating</th><th>P</th><th>W</th><th>D</th><th>L</th><th>Goals</th></tr></thead><tbody>${list.map((t, i) => { const n = t.w + t.d + t.l, name = `${scLogo(t.club, '')}<b>${esc(t.name)}</b>`;
+    return `<tr class="${n < 5 ? 'few' : ''}"><td>${n < 5 ? '–' : i + 1}</td><td>${acClub(t.club) ? `<a class="scc" href="#/fc/${t.club}">${name}</a>` : `<span class="scc">${name}</span>`}</td><td><b>${t.rating}</b></td><td>${n}</td><td>${t.w}</td><td>${t.d}</td><td>${t.l}</td><td>${t.gf}:${t.ga}</td></tr>`; }).join('')}</tbody></table>`;
+}
+// Прошлый сезон: чемпион, лучшие игроки, раскрывается итоговая таблица
+function scPast(s) {
+  const top = (k, label) => { const p = s.players.reduce((a, b) => b[k] > (a?.[k] || 0) ? b : a, null); return p ? `<span>${label}: <b>${esc(p.nick)}</b> (${p[k]})</span>` : ''; };
+  return `<details class="box scpast"><summary><b>${scMonth(s.id)}</b><span>${s.champion ? `Champion: <b>${esc(s.champion)}</b>` : 'No champion: nobody played 5 matches'}</span></summary>
+    <p class="scbest">${top('goals', 'Goals')}${top('assists', 'Assists')}${top('saves', 'Saves')}</p><div class="tscroll">${scTable(s.table)}</div></details>`;
 }
 function scMsg(m) {
   return `<div class="msg ${m.mine ? 'mine' : ''} ${m.club === SC.room.scrim.b ? 'b' : ''}"><small>${esc(m.nick)} · ${scTime(m.at)}</small><p>${esc(m.body)}</p></div>`;

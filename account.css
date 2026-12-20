@@ -100,3 +100,8 @@ nav a[hidden]{display:none}
 .sct .scc{justify-content:flex-start}
 .sct th:has(+th):nth-child(2):nth-last-child(7){text-align:left}
 @media(max-width:560px){.schead{grid-template-columns:1fr 1fr}.scmid{grid-column:1/-1;grid-row:1}.sct th,.sct td{padding:8px 6px}.sct th{font-size:.875rem}}
+.scpast{margin-bottom:12px}
+.scpast summary{display:flex;flex-wrap:wrap;gap:6px 20px;cursor:pointer}
+.scpast summary::before{content:"+";font:700 1.25rem/1.4 var(--hd);color:var(--hot)}
+.scpast[open] summary::before{content:"–"}
+.scbest{display:flex;flex-wrap:wrap;gap:4px 20px;margin:12px 0}
