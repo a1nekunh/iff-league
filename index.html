@@ -1152,7 +1152,11 @@ function masterPage() {
 
 function masterTeamPage(k) {
   if (!M || !M.T[k]) return `<div class="wrap"><p class="empty">No such team. <a href="#/${MC}">${esc(COMPS[MC].name)}</a></p></div>`;
-  const t = M.T[k], d = draftMap(), i = M.table.findIndex(r => r[0] === k), [, p, w, dr, l, gf, ga, pts] = M.table[i];
+  const t = M.T[k], d = draftMap(), i = M.table.findIndex(r => r[0] === k);
+  // Снялась по ходу сезона (left): в таблице её нет, итог считаем по сыгранным матчам
+  const own = () => { const s = [k, 0, 0, 0, 0, 0, 0, 0]; for (const m of M.matches) if (played(m) && (m.home === k || m.away === k)) {
+    const [a, b] = m.home === k ? [m.hs, m.as] : [m.as, m.hs]; s[1]++; s[a > b ? 2 : a === b ? 3 : 4]++; s[5] += a; s[6] += b; s[7] += m.df ? 0 : a > b ? 3 : a === b ? 1 : 0; } return s; };
+  const [, p, w, dr, l, gf, ga, pts] = M.table[i] || own();
   // Состав: заявка команды на Хабе (roster) + все, кто играл за неё в сезоне; заявленные, но не игравшие — с прочерками
   const same = (a, b) => a.user && b.user ? a.user.toLowerCase() === b.user.toLowerCase() : a.name.toLowerCase() === b.name.toLowerCase();
   const reg = (t.roster || []).map(([name, user, pos]) => ({name, user, pos}));
@@ -1163,9 +1167,9 @@ function masterTeamPage(k) {
   return `<div class="wrap"><section>
     <div class="chead" style="--tc:${esc(t.color)}">${mlogo(t, 'lg')}
       <div><div class="muted"><a href="#/${MC}/${esc(M.season)}" style="color:var(--hot)">${esc(COMPS[MC].name)} · ${esc(SEASONS.find(s => s.id === M.season)?.name || '')}</a>${t.country ? ' · ' + esc(t.country) : ''}</div><h1>${esc(t.name)}${k === M.tournament.champion ? ' 🏆' : ''}</h1>
-        <div class="muted">${t.disbanded ? '<span class="badge">Disbanded</span> · ' : t.captain ? `Captain: <b style="color:var(--txt)">${esc(t.captain)}</b> · ` : ''}
+        <div class="muted">${t.left ? '<span class="badge">Left the league during the season</span> · ' : ''}${t.disbanded ? '<span class="badge">Disbanded</span> · ' : t.captain ? `Captain: <b style="color:var(--txt)">${esc(t.captain)}</b> · ` : ''}
           <a href="${esc(HUB + '/teams/' + encodeURIComponent(t.hub))}" target="_blank" rel="noopener" style="color:var(--hot)">Team on Strikers Hub ↗</a></div></div>
-      <div class="nums"><div><b>#${i + 1}</b><span>Place</span></div><div><b>${pts}</b><span>Points</span></div>
+      <div class="nums"><div><b>${i < 0 ? '—' : '#' + (i + 1)}</b><span>Place</span></div><div><b>${pts}</b><span>Points</span></div>
         <div><b>${w}-${dr}-${l}</b><span>W-D-L</span></div><div><b>${gf}:${ga}</b><span>Goals</span></div></div>
     </div></section>
     <section><div class="sh"><h3>Season squad</h3><span class="muted">${reg.length ? `${reg.length} registered on Strikers Hub · ${used.length} played` : `everyone who played for ${esc(t.name)}`}</span></div>

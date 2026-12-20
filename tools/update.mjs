@@ -228,7 +228,8 @@ function leagueFiles() {
   return out;
 }
 
-// Matches tab: every round, id -> [hs, as] for matches with a result, null for the rest
+// Matches tab: every round. res: id -> [hs, as] for matches with a result, null for the rest;
+// pairs: id -> [home, away] as Hub team ids (from the logo addresses), when both logos are there
 async function hubResults(tid) {
   const isRound = () => [...document.querySelectorAll('main button, main [role=tab]')]
     .filter(e => /^(ТУР|TOUR|ROUND)\s*\d+(\s+\d+\/\d+)?$/i.test((e.innerText || '').trim().replace(/\s+/g, ' ')));
@@ -238,12 +239,12 @@ async function hubResults(tid) {
   }, 40000);
   if (!ok) return null;
   const n = await page.evaluate(`(${isRound})().length`);
-  const res = {};
+  const res = {}, pairs = {};
   for (let i = 0; i < n; i++) {
     await page.evaluate(`(${isRound})()[${i}].click()`);
     await sleep(1500);
     const part = await page.evaluate(() => {
-      const out = {};
+      const out = {}, pairs = {};
       for (const a of document.querySelectorAll('main a[href*="/match/"]')) {
         const id = (a.getAttribute('href').match(/\/match\/([\w-]+)/) || [])[1];
         if (!id || id in out) continue;
@@ -251,12 +252,14 @@ async function hubResults(tid) {
         for (let k = 0; k < 6 && e; k++) { t = (e.innerText || '').replace(/\s+/g, ' ').trim(); if (t.length > 5) break; e = e.parentElement; }
         const m = t.match(/(?:^|\s)(\d+|DF)\s*–\s*(\d+|DF)(?:\s|$)/);
         out[id] = m ? [m[1], m[2]] : null;
+        const hubs = e ? [...e.querySelectorAll('img[alt$=" logo"]')].map(i => (i.src.match(/team-avatars\/([\w-]+)\//) || [])[1]).filter(Boolean) : [];
+        if (hubs.length === 2) pairs[id] = hubs;
       }
-      return out;
+      return { out, pairs };
     });
-    Object.assign(res, part);
+    Object.assign(res, part.out); Object.assign(pairs, part.pairs);
   }
-  return res;
+  return { res, pairs };
 }
 
 // Table tab: rows in Hub order, team found by its Hub id (from the logo address)
@@ -268,7 +271,7 @@ async function hubTable(tid) {
     const img = r.querySelector('img[alt$=" logo"]');
     const c = [...r.cells].map(x => x.innerText.replace(/\s+/g, ' ').trim());
     // # | команда | И | В | Н | П | ЗМ | ПМ | РМ | О | форма
-    return { hub: img ? (img.src.match(/team-avatars\/([\w-]+)\//) || [])[1] : null, n: c.slice(2, 8).map(Number), pts: Number(c[9]), form: c.slice(10).join('').replace(/[^WDL]/g, '') };
+    return { hub: img ? (img.src.match(/team-avatars\/([\w-]+)\//) || [])[1] : null, name: img ? img.alt.replace(/ logo$/, '') : '', logo: img ? img.src : '', n: c.slice(2, 8).map(Number), pts: Number(c[9]), form: c.slice(10).join('').replace(/[^WDL]/g, '') };
   }));
 }
 
@@ -303,6 +306,38 @@ async function hubRosters(tid) {
     }
     return out;
   });
+}
+
+// A team can be replaced during the season (the Hub puts another club in its place): clubs new in the Hub table are
+// added, clubs no longer in it are marked "left" (they keep the matches they played), and every match gets the pair
+// shown on the Hub, together with its rows in league-stats.json. Returns [file changed, stats changed].
+async function syncTeams(file, L, tb, pairs, ms) {
+  let changed = false, stats = false;
+  if (tb && tb.length >= L.table.length && tb.every(x => x.hub && x.name)) {
+    for (const x of tb) {
+      if (L.teams.some(t => t.hub === x.hub)) continue;
+      let key = slug(x.name); while (L.teams.some(t => t.key === key)) key += '-2';
+      const logo = await saveLogo(x.logo, key).catch(() => null);
+      L.teams.push({ key, ...(logo ? { logo } : {}), name: x.name, hub: x.hub, country: '', captain: '', color: '#64748b', roster: [] });
+      changed = true; log(`${file}: new team ${x.name}`);
+    }
+    for (const t of L.teams) {
+      const left = !tb.some(x => x.hub === t.hub);
+      if (left === !!t.left) continue;
+      if (left) t.left = true; else delete t.left;
+      changed = true; log(`${file}: ${t.name} ${left ? 'left the season' : 'is back'}`);
+    }
+  }
+  const keyOf = Object.fromEntries(L.teams.map(t => [t.hub, t.key]));
+  for (const m of L.matches) {
+    const [h, a] = (pairs[m[1]] || []).map(x => keyOf[x]);
+    if (!h || !a || h === a || (h === m[3] && a === m[4])) continue;
+    log(`${file}: r${m[0]} ${m[3]}-${m[4]} is now ${h}-${a}`);
+    const swapped = h === m[4] || a === m[3];   // те же клубы поменялись сторонами — строки игроков уже верные
+    if (!swapped && ms[m[1]]) { for (const r of ms[m[1]]) r[0] = r[0] === m[3] ? h : r[0] === m[4] ? a : r[0]; stats = true; }
+    m[3] = h; m[4] = a; changed = true;
+  }
+  return [changed, stats];
 }
 
 function leagueSerialize(j) {
@@ -341,8 +376,11 @@ async function leagues() {
   let statsChanged = false;
   for (const file of files) {
     const L = readJson(file), tid = L.tournament.id, ms = ST[tid] || (ST[tid] = {});
-    const res = await hubResults(tid);
+    const { res, pairs } = await hubResults(tid) || {};
     if (!res || !Object.keys(res).length) { log(`${file}: matches page did not load`); continue; }
+    const tb = await hubTable(tid);
+    let [changed, moved] = await syncTeams(file, L, tb, pairs, ms);
+    if (moved) statsChanged = true;
     const teamOf = name => L.teams.find(t => t.name === name)?.key;
     // ник на Хабе берётся из подписи аватара, а аватар может не успеть загрузиться — тогда берём уже известный
     const known = {};
@@ -351,7 +389,6 @@ async function leagues() {
     for (const t of L.teams) for (const r of t.roster || []) learn(t.key, r[0], r[1]);
     for (const rows of Object.values(ms)) for (const r of rows) learn(r[0], r[1], r[2]);
     const userOf = (team, name, user) => user || known[team + '|' + name.toLowerCase()] || '';
-    let changed = false;
     for (const m of L.matches) {
       if (!(m[1] in res)) continue;
       const h = res[m[1]];
@@ -379,9 +416,8 @@ async function leagues() {
       }
     }
     // таблица — как на Хабе; не загрузилась или не сошлась с командами — оставляем прежнюю
-    const tb = await hubTable(tid);
     const byHub = Object.fromEntries(L.teams.map(t => [t.hub, t.key]));
-    if (tb && tb.length === L.table.length && tb.every(x => byHub[x.hub] && x.n.every(Number.isFinite) && Number.isFinite(x.pts))) {
+    if (tb && tb.length >= L.table.length && tb.every(x => byHub[x.hub] && x.n.every(Number.isFinite) && Number.isFinite(x.pts))) {
       const nt = tb.map(x => [byHub[x.hub], ...x.n, x.pts, x.form]);
       if (JSON.stringify(nt) !== JSON.stringify(L.table)) { L.table = nt; changed = true; log(`${file}: table updated`); }
     } else log(`${file}: table page did not load or did not match, kept`);
@@ -393,6 +429,9 @@ async function leagues() {
       if (!nr || !nr.length || JSON.stringify(nr) === JSON.stringify(t.roster)) continue;
       t.roster = nr; changed = true; log(`${file}: roster of ${t.name} — ${nr.length} players`);
     }
+    // выбывшая команда: убираем из её заявки тех, кто уже заявлен за другую
+    const taken = new Set(L.teams.filter(t => !t.left).flatMap(t => (t.roster || []).map(r => r[3])).filter(Boolean));
+    for (const t of L.teams) if (t.left && (t.roster || []).some(r => taken.has(r[3]))) { t.roster = t.roster.filter(r => !taken.has(r[3])); changed = true; }
     // игроки сезона — заново из статистики матчей, когда она есть по каждому матчу со статистикой
     if (L.matches.every(m => m[7] !== 1 || ms[m[1]])) {
       const np = seasonPlayers(L, ms, L.players || []);
