@@ -562,6 +562,11 @@
       "start": "2026-12-25T20:00:00+02:00",
       "regCloses": "2026-12-25T19:30:00+02:00",
       "status": "Upcoming",
+      "cup": {
+        "maxTeams": 32,
+        "format": "Single elimination · 8–32 teams",
+        "about": "Weekly IFF knockout cup, every Friday. Up to 32 teams, one match per tie: lose once and you are out, the last team standing wins."
+      },
       "teams": [
         {
           "key": "5-dudes-1-goal",

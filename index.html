@@ -1213,7 +1213,7 @@ function homeTours() {
   if (FC?.editions?.length) { const e = fcNext(), [st, sk] = fcStatus(e), w = (e.teams || []).find(t => t.key === e.winner);
     out.push(tourCard({href: `#/friday/${e.id}`, kick: 'Weekly knockout cup', title: `${FC.cup.name} · ${localDay(e.start)}`, status: st, cls: sk === 'open' ? 'open' : sk,
       who: w ? {label: 'Winner 🏆', name: w.name, logo: flogo(w)} : null,
-      meta: `Kick-off ${esc(localDay(e.start))}, ${esc(localTime(e.start))} · ${(e.teams || []).length} / ${FC.cup.maxTeams} teams`,
+      meta: `Kick-off ${esc(localDay(e.start))}, ${esc(localTime(e.start))} · ${(e.teams || []).length} / ${fcCup(e).maxTeams} teams`,
       logos: (e.teams || []).map(t => flogo(t)).join('')})); }
   return out.join('');
 }
@@ -1493,8 +1493,10 @@ function initGlobe() {
 }
 
 // ---- Friday Cup: плашка дат, зарегистрированные команды, сетка ----
-const FR = ['Final', 'Semi-finals', 'Quarter-finals', 'Round of 16'];
+const FR = ['Final', 'Semi-finals', 'Quarter-finals', 'Round of 16', 'Round of 32'];
 const flogo = (t, cls) => t ? mlogo({name: t.name, logo: t.logo, color: t.color || '#334155'}, cls) : '<span class="mlg" style="background:var(--bg2);color:var(--mut)">?</span>';
+// Общие настройки кубка + отличия конкретной пятницы (editions[].cup, напр. maxTeams)
+const fcCup = e => ({...FC.cup, ...(e?.cup || {})});
 function fcStatus(e) {
   const now = Date.now();
   if (e.winner) return ['Completed', 'done'];
@@ -1508,12 +1510,12 @@ function fridayBar(cur) {
   return `<div class="seasons" role="tablist">${list.map(e => `<a href="#/friday/${esc(e.id)}" role="tab" class="${e.id === cur ? 'on' : ''}" aria-selected="${e.id === cur}">
     <b>${esc(new Date(e.start).toLocaleDateString('en-GB', {day: 'numeric'}))}</b><span>${esc(localDay(e.start))}<small>${esc(fcStatus(e)[0])}</small></span></a>`).join('')}</div>`;
 }
-// Сетка: раунды из bracket; пока её нет — пустая сетка на maxTeams (16) с «TBD»
+// Сетка: раунды из bracket; пока её нет — пустая сетка на maxTeams с «TBD»
 function bracketHtml(e) {
   const team = k => (e.teams || []).find(t => t.key === k);
   let rounds = e.bracket || [];
   const drawn = rounds.length > 0;
-  if (!drawn) { rounds = []; for (let n = (FC.cup.maxTeams || 16) / 2; n >= 1; n /= 2) rounds.push({name: FR[Math.log2(n)] || 'Round', matches: Array.from({length: n}, () => [null, null, null, null, null])}); }
+  if (!drawn) { rounds = []; for (let n = (fcCup(e).maxTeams || 16) / 2; n >= 1; n /= 2) rounds.push({name: FR[Math.log2(n)] || 'Round', matches: Array.from({length: n}, () => [null, null, null, null, null])}); }
   return `<div class="bracket ${drawn ? '' : 'empty'}" style="--rounds:${rounds.length}">${rounds.map(r => `<div class="bcol"><div class="bh">${esc(r.name)}</div><div class="bms">
     ${r.matches.map(([id, h, a, hs, as]) => { const th = team(h), ta = team(a), done = hs != null && as != null;
       const row = (t, k, s, win) => `<div class="bt ${win ? 'w' : ''}">${flogo(t)}<span>${t ? esc(t.name) : k ? esc(k) : 'TBD'}</span><b>${done ? esc(s) : ''}</b></div>`;
@@ -1523,7 +1525,7 @@ function bracketHtml(e) {
 }
 function fridayPage(id) {
   if (!FC?.editions?.length) return `<div class="wrap"><p class="empty">No Friday Cup yet.</p></div>`;
-  const e = FC.editions.find(x => x.id === id) || fcNext(), c = FC.cup, [st, sk] = fcStatus(e);
+  const e = FC.editions.find(x => x.id === id) || fcNext(), c = fcCup(e), [st, sk] = fcStatus(e);
   const n = (e.teams || []).length, win = (e.teams || []).find(t => t.key === e.winner);
   return `<div class="hero"><div class="wrap">
       <div class="kick">International Football Federation · weekly cup</div>
