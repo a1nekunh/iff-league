@@ -1,0 +1,57 @@
+/* Аккаунты, клубы игроков, редактор формы (account.js) */
+textarea{font:inherit;color:inherit}
+.form textarea{background:var(--bg2);border:1px solid var(--line);border-radius:2px;padding:10px 12px;font-size:1.1875rem;color:var(--txt);resize:vertical;text-transform:none;letter-spacing:0}
+.form input,.form select,.form textarea{width:100%;min-width:0}
+.form .chk{display:flex;align-items:center;gap:10px;text-transform:none;letter-spacing:0;color:var(--txt)}
+.form .chk input{width:20px;height:20px;accent-color:var(--hot)}
+.form .btn{justify-self:start}
+.cnt{display:inline-block;min-width:1.5em;padding:0 .4em;border-radius:2px;background:var(--hot);color:var(--ink);font-size:.85em;text-align:center}
+.acol{display:grid;gap:16px;align-content:start;min-width:0}
+.acrow{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:0}
+.acin{max-width:720px}
+.acnote{margin:-10px 0 18px}
+.dava{position:relative;flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:2px;overflow:hidden;background:#1d2029;font:700 1.25rem var(--hd)}
+.dava img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.say{margin-top:4px;overflow-wrap:anywhere}
+.offer .who,.nm{min-width:0;overflow-wrap:anywhere}
+.crest,.kit{display:block;font-family:var(--hd)}
+.crest{width:40px;flex:none}
+.crest.md{width:52px}
+.crest.lg{width:96px}
+.fc .nm{flex:1}
+.fc .top .kit{width:78px;flex:none}
+.fchead .nm{flex:1;min-width:220px}
+.fchead h4{font-size:2rem}
+.fchead p{margin:8px 0 0}
+.kits{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.kits figure{margin:0;text-align:center}
+.kits .kit{width:min(240px,100%);margin:0 auto}
+.kits figcaption{margin-top:10px;font-family:var(--hd);text-transform:uppercase;letter-spacing:.06em}
+.squad{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(250px,100%),1fr));gap:14px}
+.sq .kit{width:150px;margin:0 auto 12px}
+.sqn{display:flex;align-items:center;gap:10px}
+.sqn div{min-width:0;overflow-wrap:anywhere}
+.sqn .muted{display:block;font-size:1.0625rem}
+.sqt{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.sqt input{width:74px;background:var(--bg2);border:1px solid var(--line);border-radius:2px;padding:6px 8px}
+.sqt .btn{font-size:1rem;padding:7px 10px}
+.edit{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:16px;align-items:start}
+.edtop{display:flex;align-items:center;gap:16px;font:700 1.75rem var(--hd);text-transform:uppercase;overflow-wrap:anywhere}
+.edtop b{min-width:0}
+.edkits,.kits .kit,.sq .kit,.fc .top .kit,.pick svg{background:radial-gradient(closest-side,rgba(255,255,255,.13),transparent)}
+.edkits{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0 8px}
+#edset h4{margin:18px 0 10px}
+.edtabs{display:flex;flex-wrap:wrap;gap:8px}
+.edtabs button,.pick button{border:1px solid var(--line);border-radius:2px;background:var(--bg2);cursor:pointer}
+.edtabs button{padding:8px 14px;font-family:var(--hd);text-transform:uppercase;letter-spacing:.06em}
+.edtabs .on,.pick .on{border-color:var(--hot);box-shadow:inset 0 0 0 1px var(--hot)}
+.edtabs button:hover,.pick button:hover{border-color:var(--cy)}
+.pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px}
+.pick button{display:grid;gap:6px;justify-items:center;padding:8px 4px;font-size:1rem}
+.pick svg{width:56px}
+.cols{display:flex;flex-wrap:wrap;gap:10px 18px}
+.cols label{display:flex;align-items:center;gap:8px;font-size:1.0625rem;cursor:pointer}
+.cols input{width:44px;height:34px;padding:2px;border:1px solid var(--line);border-radius:2px;background:var(--bg2);cursor:pointer}
+@media(max-width:900px){.edit{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){.kits{grid-template-columns:1fr}.fchead .nm{min-width:0}.edkits{gap:4px}.fc .top .kit{width:60px}}
+nav a.on .cnt{background:var(--ink);color:var(--txt)}

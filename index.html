@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; font-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://szjxxnzlgkoevsddbsad.supabase.co; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; font-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://cdn.discordapp.com; connect-src 'self' https://szjxxnzlgkoevsddbsad.supabase.co; base-uri 'none'; form-action 'none'">
 <title>International Football Federation</title>
 <link rel="icon" href="logos/iff.webp" type="image/webp">
 <style>
@@ -489,6 +489,7 @@ footer{border-top:1px solid var(--line)}
   #pix{display:none}
 }
 </style>
+<link rel="stylesheet" href="account.css?v=1">
 </head>
 <body>
 <div id="bgfx" aria-hidden="true"><i></i><i></i></div>
@@ -504,6 +505,7 @@ footer{border-top:1px solid var(--line)}
     <a href="#/clubs" data-r="clubs">Clubs</a>
     <a href="#/players" data-r="players">Players</a>
     <a href="#/transfers" data-r="transfers">Transfers</a>
+    <a href="#/my" data-r="my">Sign in</a>
   </nav>
 </div></header>
 
@@ -525,6 +527,7 @@ footer{border-top:1px solid var(--line)}
 <script src="vendor/ScrollTrigger.min.js"></script>
 <script src="vendor/ScrollSmoother.min.js"></script>
 <script src="vendor/SplitText.min.js"></script>
+<script src="account.js?v=1"></script>
 
 <script>
 'use strict';
@@ -935,7 +938,8 @@ function clubsPage() {
   return `<div class="wrap"><section>
     <div class="sh"><h3>Draft League clubs</h3><span class="muted">Budget ${m(S.cfg?.budget)} per captain</span></div>
     <div class="clubs">${S.clubs.map(clubCard).join('')}</div></section>
-    ${leagueClubs()}</div>`;
+    ${leagueClubs()}
+    ${acClubsSection()}</div>`;
 }
 // Клубы регулярного сезона: Master League и Excellence League (текущие сезоны), по местам в таблице
 function leagueClubs() {
@@ -1999,7 +2003,7 @@ function route() {
   closeModal(); FX.mm?.revert();
   const [, page = '', arg = '', arg2 = ''] = (location.hash.replace(/^#/, '') || '/').split('/');
   for (const a of document.querySelectorAll('#nav a'))
-    a.classList.toggle('on', a.dataset.r === (page === 'club' ? 'clubs' : page || 'home'));
+    a.classList.toggle('on', a.dataset.r === (page === 'club' || page === 'fc' ? 'clubs' : page || 'home'));
   if (!S) return;
   const app = $('app');
   if (page === 'draft') app.innerHTML = draftPage();
@@ -2019,6 +2023,8 @@ function route() {
   else if (page === 'friday') { app.innerHTML = fridayPage(decodeURIComponent(arg)); }
   else if (page === 'clubs') app.innerHTML = clubsPage();
   else if (page === 'club') app.innerHTML = clubPage(decodeURIComponent(arg));
+  else if (page === 'fc') { app.innerHTML = fcPage(decodeURIComponent(arg)); bindAccount(); }
+  else if (page === 'my') { app.innerHTML = accountPage(); bindAccount(); }
   else if (page === 'transfers') { app.innerHTML = transfersPage(); bindTransfers(); }
   else if (page === 'players') {
     app.innerHTML = playersPage(); drawGrid();
@@ -2165,14 +2171,14 @@ window.addEventListener('hashchange', () => pixelate(() => {
 
 // Новое состояние из базы (после действия — без перерисовки: её делает вызвавший)
 function apply(st) { lastSig = sig(st); S = build(st); }
-const sig = st => JSON.stringify([st.teams, st.players, st.transfers]) + JSON.stringify(hub) + JSON.stringify(faces) + JSON.stringify(L) + JSON.stringify(Object.values(COMPS).map(c => Object.values(c.ms).map(x => [x.matches, x.rows]))) + JSON.stringify(FC) + JSON.stringify(MV?.moves);
+const sig = st => JSON.stringify([st.teams, st.players, st.transfers]) + JSON.stringify(hub) + JSON.stringify(faces) + JSON.stringify(L) + JSON.stringify(Object.values(COMPS).map(c => Object.values(c.ms).map(x => [x.matches, x.rows]))) + JSON.stringify(FC) + JSON.stringify(MV?.moves) + acSig();
 async function refresh() {
   try {
-    const [st] = await Promise.all([loadDraft(), loadHub(), loadFaces(), loadLeague(), loadMaster(), loadFriday(), loadMoves(), whoami()]);
+    const [st] = await Promise.all([loadDraft(), loadHub(), loadFaces(), loadLeague(), loadMaster(), loadFriday(), loadMoves(), whoami(), loadAccounts()]);
     // Перерисовываем, только если что-то поменялось: не сбиваем поиск, открытую карточку и набранное предложение
     if (sig(st) !== lastSig) {
       apply(st);
-      const typing = document.activeElement && /^(INPUT|SELECT)$/.test(document.activeElement.tagName);
+      const typing = document.activeElement && /^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement.tagName);
       if (!$('modal').classList.contains('on') && !typing) route();
     }
     $('upd').textContent = 'Updated ' + new Date().toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'}) + '.';
