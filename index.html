@@ -1549,7 +1549,7 @@ function fridayPage(id) {
       <section><div class="sh"><h3>Registered teams</h3><span class="muted">${n} of ${c.maxTeams}</span></div>
         <div class="clubs">${(e.teams || []).map(t => `<a class="club" href="${esc(HUB + '/teams/' + encodeURIComponent(t.hub))}" target="_blank" rel="noopener" style="--c1:var(--hot);--c2:var(--hot);--tc:var(--hot)">
           <div class="top">${flogo(t, 'md')}<div><h4>${esc(t.name)}</h4><div class="cap">${esc(t.country || '')}${t.players ? ' · squad ' + esc(t.players) : ''}</div></div></div></a>`).join('')}
-          ${Array.from({length: Math.max(0, c.maxTeams - n)}, () => '<div class="club slot"><div class="top"><span class="mlg md" style="background:var(--bg2);color:var(--mut)">?</span><div><h4 class="muted">Open slot</h4></div></div></div>').join('')}</div></section>
+          ${Array.from({length: win ? 0 : Math.max(0, c.maxTeams - n)}, () => '<div class="club slot"><div class="top"><span class="mlg md" style="background:var(--bg2);color:var(--mut)">?</span><div><h4 class="muted">Open slot</h4></div></div></div>').join('')}</div></section>
     </div>`;
 }
 

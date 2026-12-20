@@ -1,6 +1,6 @@
 {
   "_comment": "IntlFF | Friday Cup — еженедельный кубок на выбывание (до 16 команд). editions — по одному на пятницу, id = дата (YYYY-MM-DD). teams — зарегистрированные команды (key, name, hub = id команды на Хабе, logo). bracket — раунды сетки, когда она появится: [{name, matches: [[id матча на Хабе или null, дома, в гостях, голы, голы]]}] (ключи команд; null — соперник ещё не известен). winner — ключ победителя.",
-  "updated": "2026-12-11",
+  "updated": "2026-12-20",
   "cup": {
     "name": "Friday Cup",
     "about": "Weekly IFF knockout cup, every Friday. Up to 16 teams, one match per tie: lose once and you are out, the last team standing wins.",
@@ -306,6 +306,255 @@
         }
       ],
       "winner": "leicester-city-fc"
+    },
+    {
+      "id": "2026-12-18",
+      "hub": "613879f0-cdcd-485b-9b66-b6c839f621c7",
+      "start": "2026-12-18T20:00:00+02:00",
+      "regCloses": "2026-12-18T19:30:00+02:00",
+      "status": "Completed",
+      "teams": [
+        {
+          "key": "dingil-city",
+          "name": "Dingil City",
+          "hub": "5d2b9120-39a2-4688-ba8c-42c3234b1b94",
+          "logo": "logos/t-dingil-city.png",
+          "country": "Turkey",
+          "players": "7/7"
+        },
+        {
+          "key": "castrum",
+          "name": "Castrum",
+          "hub": "de105996-fb21-4b2f-9f80-ec0af9668002",
+          "logo": "logos/t-castrum.webp",
+          "country": "Turkey",
+          "players": "7/7"
+        },
+        {
+          "key": "acheron-fc",
+          "name": "Acheron FC",
+          "hub": "fa3456d4-f80c-487c-a0fd-9935d0234698",
+          "logo": "logos/t-acheron-fc.png",
+          "country": "European Union",
+          "players": "7/7"
+        },
+        {
+          "key": "5-dudes-1-goal",
+          "name": "5 Dudes 1 Goal",
+          "hub": "59258edf-cd17-4818-8e1e-8498738d7c7d",
+          "logo": "logos/t-5-dudes-1-goal.webp",
+          "country": "European Union",
+          "players": "7/7"
+        },
+        {
+          "key": "fc-aero",
+          "name": "Fc Aero",
+          "hub": "059d4aed-c673-4d76-86bd-5b54cca40ce5",
+          "logo": "logos/t-fc-aero.webp",
+          "country": "Ukraine",
+          "players": "5/7"
+        },
+        {
+          "key": "werder-veremem",
+          "name": "Werder Veremem",
+          "hub": "0ea8f81b-41d5-43aa-934b-0836969109bc",
+          "logo": "logos/t-werder-veremem.webp",
+          "country": "",
+          "players": "7/7"
+        },
+        {
+          "key": "zwariofc",
+          "name": "ZwarioFC",
+          "hub": "acb24020-242e-43f7-8dd8-571bd721e8aa",
+          "logo": "logos/t-zwariofc.webp",
+          "country": "Germany",
+          "players": "7/7"
+        },
+        {
+          "key": "c-warriors",
+          "name": "C Warriors",
+          "hub": "d483f02e-8f15-4416-ac2b-d5ba9b86976a",
+          "logo": "logos/t-c-warriors.webp",
+          "country": "Turkey",
+          "players": "7/7"
+        },
+        {
+          "key": "traktora-fc",
+          "name": "TRAKTORA FC",
+          "hub": "ff7e2de8-b8f7-4a08-a0c4-caf846838c78",
+          "logo": "logos/ml-traktora-fc.webp",
+          "country": "Russia",
+          "players": "6/7"
+        },
+        {
+          "key": "latajace-swinie",
+          "name": "Latające Świnie",
+          "hub": "d6d03401-8f07-4b7f-a2c1-e02bc0a39403",
+          "logo": "logos/t-latajace-swinie.webp",
+          "country": "",
+          "players": "5/7"
+        },
+        {
+          "key": "fc-dinamo-tbilisi",
+          "name": "FC Dinamo Tbilisi",
+          "hub": "9a71268b-00ba-4585-9b30-ad39604eab3f",
+          "logo": "logos/ml-fc-dinamo-tbilisi.webp",
+          "country": "",
+          "players": "6/7"
+        },
+        {
+          "key": "mcgoan-fc",
+          "name": "Mcgoan FC",
+          "hub": "12c7f63b-5d94-44ed-9b2f-b042d2016258",
+          "logo": "logos/t-mcgoan-fc.webp",
+          "country": "",
+          "players": "7/7"
+        },
+        {
+          "key": "respin-fc",
+          "name": "RESPIN FC",
+          "hub": "946ea634-e4e1-4db9-a416-8a3af8c5e473",
+          "logo": "logos/t-respin-fc.webp",
+          "country": "",
+          "players": "7/7"
+        },
+        {
+          "key": "dragoes-cf",
+          "name": "Dragões CF",
+          "hub": "d9fc3380-f795-4890-8a5d-0fba9fd9d1d6",
+          "logo": "logos/t-dragoes-cf.webp",
+          "country": "",
+          "players": "7/7"
+        }
+      ],
+      "bracket": [
+        {
+          "name": "Round of 16",
+          "matches": [
+            [
+              null,
+              "5-dudes-1-goal",
+              "Bye",
+              null,
+              null
+            ],
+            [
+              "2b66e92c-6bd5-412f-a358-b0ef7d69dc4b",
+              "dingil-city",
+              "respin-fc",
+              1,
+              4
+            ],
+            [
+              "0c1572db-f90c-464b-9d08-cec128f6294f",
+              "c-warriors",
+              "traktora-fc",
+              2,
+              9
+            ],
+            [
+              "bce85a34-b6ad-406b-90aa-5e0784c504ee",
+              "castrum",
+              "fc-aero",
+              0,
+              3
+            ],
+            [
+              null,
+              "werder-veremem",
+              "Bye",
+              null,
+              null
+            ],
+            [
+              "84d34b5b-0d63-44ed-a326-2d74a7a210e3",
+              "dragoes-cf",
+              "latajace-swinie",
+              4,
+              2
+            ],
+            [
+              "fa043786-b28f-45ef-937e-26c4f1e0cc07",
+              "zwariofc",
+              "fc-dinamo-tbilisi",
+              3,
+              0
+            ],
+            [
+              "a40d5e92-b72c-4b27-ad14-e0e8d7d21057",
+              "mcgoan-fc",
+              "acheron-fc",
+              0,
+              3
+            ]
+          ]
+        },
+        {
+          "name": "Quarter-finals",
+          "matches": [
+            [
+              "52f76a15-6157-402a-9c67-3932828d625a",
+              "5-dudes-1-goal",
+              "respin-fc",
+              0,
+              1
+            ],
+            [
+              "9599744d-79fa-47d1-b88e-8ff171a60945",
+              "traktora-fc",
+              "fc-aero",
+              3,
+              0
+            ],
+            [
+              "fba4ef6b-e359-4936-a5c9-cafe921c44a6",
+              "werder-veremem",
+              "dragoes-cf",
+              0,
+              6
+            ],
+            [
+              "892ad674-5291-4f73-a7d1-cf03ad1d5a3f",
+              "zwariofc",
+              "acheron-fc",
+              6,
+              4
+            ]
+          ]
+        },
+        {
+          "name": "Semi-finals",
+          "matches": [
+            [
+              "83fdbc6e-95ea-4695-b960-dc464bafade3",
+              "respin-fc",
+              "traktora-fc",
+              3,
+              4
+            ],
+            [
+              "4ccc750b-a0c5-4116-b00c-2db62c730190",
+              "dragoes-cf",
+              "zwariofc",
+              0,
+              1
+            ]
+          ]
+        },
+        {
+          "name": "Final",
+          "matches": [
+            [
+              "ab9ee490-c88f-4268-947b-b7765a151d27",
+              "traktora-fc",
+              "zwariofc",
+              5,
+              1
+            ]
+          ]
+        }
+      ],
+      "winner": "traktora-fc"
     }
   ]
 }
