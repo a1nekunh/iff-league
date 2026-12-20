@@ -599,6 +599,14 @@
           "logo": "logos/t-latajace-swinie.webp",
           "country": "European Union",
           "players": "7/7"
+        },
+        {
+          "key": "dragoes-cf",
+          "name": "Dragões CF",
+          "hub": "d9fc3380-f795-4890-8a5d-0fba9fd9d1d6",
+          "logo": "logos/t-dragoes-cf.webp",
+          "country": "",
+          "players": "7/7"
         }
       ],
       "bracket": [],
