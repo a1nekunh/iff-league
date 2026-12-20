@@ -51,7 +51,7 @@ const scDelta = d => d ? `<span class="${d > 0 ? 'up1' : 'dn1'}">${d > 0 ? '+' :
 const SC_ST = {open: 'Not played yet', reported: 'Waiting for confirmation', disputed: 'Disputed', done: 'Finished', void: 'Annulled', cancelled: 'Cancelled'};
 function scRow(s) {
   return `<a class="offer scm" href="#/scrims/${s.id}"><span class="scl">${esc(s.an)} ${scLogo(s.a, '')}</span><b class="scs">${scScore(s)}</b><span class="scl r">${scLogo(s.b, '')} ${esc(s.bn)}</span>
-    <span class="muted">${s.status === 'done' ? acWhen(s.closed) + (s.rated ? ` · <b>${Math.abs(s.da)}</b> pts` : ' · friendly') : SC_ST[s.status]}</span></a>`;
+    <span class="muted">${s.status === 'done' ? acWhen(s.closed) + (s.rated ? ` · <b>${Math.abs(s.da)}</b> pts${s.half ? ' (half)' : ''}` : ' · no points') : SC_ST[s.status]}</span></a>`;
 }
 function scSearchBox() {
   const me = SC.st.me, acc = acMe(), box = s => `<div class="box"><h4>Find a match</h4>${s}</div>`;
@@ -74,7 +74,7 @@ function scrimsPage(arg) {
   return `<div class="wrap"><section><div class="sh"><h3>Scrims</h3><span class="muted">Prime time: ${scHoursText()}</span></div>
     <div class="grid2">${scSearchBox()}<div class="box"><h4>How it works</h4><p><a class="lnk" href="#/guide">Step-by-step guide with pictures</a></p><ol class="schow"><li>The captain presses “Find opponent”. The site pairs two clubs with a close rating.</li><li>Both clubs get a shared chat. Agree on who hosts and send the lobby name and password.</li><li>After the game a captain uploads the stat report from strikersclub.gg.</li><li>The other captain confirms it. Rating and player stats update.</li></ol></div></div></section>
     <section><div class="sh"><h3>${scMonth(st.season)}</h3><span class="muted">Season ends on ${scLast(st.season)}</span></div>${st.table.length ? `<div class="box tscroll">${scTable(st.table)}</div>` : '<p class="empty">No rated matches this season yet.</p>'}
-      <p class="muted">A new season starts on the 1st of every month: every club is back at 1000. A place is given after 5 rated matches.</p></section>
+      <p class="muted">A new season starts on the 1st of every month: every club is back at 1000. A place is given after 5 rated matches. From the 5th match against the same club within 7 days, rating points are halved.</p></section>
     <section><div class="sh"><h3>Results</h3></div>${st.matches.length ? `<div class="box">${st.matches.map(scRow).join('')}</div>` : '<p class="empty">No matches yet.</p>'}</section>
     ${st.players.length ? `<section><div class="sh"><h3>Scrim stats</h3><span class="muted">${scMonth(st.season)}</span></div><div class="box tscroll"><table class="sct"><thead><tr><th>Player</th><th>P</th><th>Wins</th><th>Goals</th><th>Assists</th><th>Passes</th><th>Tackles</th><th>Saves</th></tr></thead><tbody>${st.players.map(p => `<tr><td><span class="scc">${acAva(p)}<b>${esc(p.nick)}</b></span></td><td>${p.games}</td><td>${p.wins}</td><td>${p.goals}</td><td>${p.assists}</td><td>${p.passes}</td><td>${p.tackles}</td><td>${p.saves}</td></tr>`).join('')}</tbody></table></div><p class="muted">Scrim stats are separate from league stats and do not change player values.</p></section>` : ''}
     ${st.seasons.length ? `<section><div class="sh"><h3>Past seasons</h3></div>${st.seasons.map(scPast).join('')}</section>` : ''}
@@ -114,7 +114,7 @@ function roomPage(id) {
   const s = r.scrim, live = ['open', 'reported', 'disputed'].includes(s.status);
   const club = (i, n, d) => `<div class="scside">${scLogo(i, 'lg')}<b>${i && acClub(i) ? `<a href="#/fc/${i}">${esc(n)}</a>` : esc(n)}</b>${s.status === 'done' && s.rated ? scDelta(d) : ''}</div>`;
   return `<div class="wrap"><section><div class="sh"><h3>Match room</h3><a href="#/scrims">All scrims →</a></div>
-    <div class="box schead">${club(s.a, s.an, s.da)}<div class="scmid"><strong>${scScore(s)}</strong><span class="badge">${SC_ST[s.status]}</span><span class="muted">${s.rated ? 'Rated match' : 'Friendly: no rating points'}</span></div>${club(s.b, s.bn, s.db)}</div></section>
+    <div class="box schead">${club(s.a, s.an, s.da)}<div class="scmid"><strong>${scScore(s)}</strong><span class="badge">${SC_ST[s.status]}</span><span class="muted">${!s.rated ? 'No rating points' : s.half ? 'Rated match: half points' : 'Rated match'}</span></div>${club(s.b, s.bn, s.db)}</div></section>
     <section><div class="${r.side ? 'grid2' : ''}">${r.side ? `<div class="box scchat"><h4>Chat</h4><div class="msgs" id="scmsgs" tabindex="0" aria-live="polite">${r.msgs.map(scMsg).join('') || '<p class="muted">Say hello and agree on who creates the lobby.</p>'}</div>
       ${live ? `<form class="acrow" id="scsay"><input id="sctext" maxlength="300" placeholder="Message, lobby name, password" aria-label="Message" autocomplete="off" value="${esc(SC.text)}"><button class="btn">Send</button></form>` : ''}<p class="muted">Only players of these two clubs see the chat. It is deleted after 7 days.</p></div>` : ''}
       <div class="acol">${scActions(r)}${s.players ? scReportTable(s) : ''}</div></div></section></div>`;
