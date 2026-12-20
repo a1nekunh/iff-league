@@ -555,6 +555,49 @@
         }
       ],
       "winner": "traktora-fc"
+    },
+    {
+      "id": "2026-12-25",
+      "hub": "968418b5-e504-47fc-b974-acd701f50287",
+      "start": "2026-12-25T20:00:00+02:00",
+      "regCloses": "2026-12-25T19:30:00+02:00",
+      "status": "Upcoming",
+      "teams": [
+        {
+          "key": "5-dudes-1-goal",
+          "name": "5 Dudes 1 Goal",
+          "hub": "59258edf-cd17-4818-8e1e-8498738d7c7d",
+          "logo": "logos/t-5-dudes-1-goal.webp",
+          "country": "European Union",
+          "players": "5/7"
+        },
+        {
+          "key": "castrum",
+          "name": "Castrum",
+          "hub": "de105996-fb21-4b2f-9f80-ec0af9668002",
+          "logo": "logos/t-castrum.webp",
+          "country": "Turkey",
+          "players": "6/7"
+        },
+        {
+          "key": "dingil-city",
+          "name": "Dingil City",
+          "hub": "5d2b9120-39a2-4688-ba8c-42c3234b1b94",
+          "logo": "logos/t-dingil-city.png",
+          "country": "Turkey",
+          "players": "7/7"
+        },
+        {
+          "key": "latajace-swinie",
+          "name": "Latające Świnie",
+          "hub": "d6d03401-8f07-4b7f-a2c1-e02bc0a39403",
+          "logo": "logos/t-latajace-swinie.webp",
+          "country": "European Union",
+          "players": "7/7"
+        }
+      ],
+      "bracket": [],
+      "winner": null
     }
   ]
 }
