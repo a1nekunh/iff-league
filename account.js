@@ -65,7 +65,7 @@ async function acSignOut() {
   const t = AC.ses?.access;
   acSave(null);
   if (t) acAuth('logout?scope=local', {}, t).catch(() => {});
-  await loadAccounts();
+  await loadAccounts(); await loadScrims();
 }
 async function acRpc(fn, args, again) {
   const t = await acToken(again);
@@ -221,7 +221,7 @@ function accountPage() {
     <div class="acol">
       ${me ? `<div class="box"><h4>Your club</h4>${c ? `<a class="offer" href="#/fc/${c.id}">${crestSvg(c, 'md')}<div class="who"><b>${esc(c.name)}</b><div class="sub">${me.role === 'captain' ? 'You are the captain' : 'Player'}</div></div><span class="btn ghost">Open</span></a>`
         : `<p class="muted">You are not in a club. Create your own or apply to one.</p><p class="acrow"><a class="btn" href="#/fc/new">Create a club</a> <a class="btn ghost" href="#/clubs">Find a club</a></p>`}</div>` : ''}
-      ${acInbox()}
+      ${scLinkBox()}${acInbox()}
       ${me?.apps.length ? `<div class="box"><h4>Your applications</h4>${me.apps.map(a => `<div class="offer"><div class="who"><a href="#/fc/${a.club}"><b>${esc(a.name)}</b></a><div class="sub">${AC_ST[a.status]} · ${acWhen(a.decided || a.created)}</div></div>
         ${a.status === 'pending' ? acBtn('cancel', 'Withdraw', 'ghost', `data-id="${a.id}"`) : ''}</div>`).join('')}</div>` : ''}
       <div class="box"><h4>Session</h4><p class="acrow">${acBtn('out', 'Sign out', 'ghost')} ${acBtn('delacc', 'Delete account', 'no', 'data-sure="Delete everything?"')}</p></div>

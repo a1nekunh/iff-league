@@ -489,7 +489,7 @@ footer{border-top:1px solid var(--line)}
   #pix{display:none}
 }
 </style>
-<link rel="stylesheet" href="account.css?v=2">
+<link rel="stylesheet" href="account.css?v=3">
 </head>
 <body>
 <div id="bgfx" aria-hidden="true"><i></i><i></i></div>
@@ -505,7 +505,8 @@ footer{border-top:1px solid var(--line)}
     <a href="#/clubs" data-r="clubs">Clubs</a>
     <a href="#/players" data-r="players">Players</a>
     <a href="#/transfers" data-r="transfers">Transfers</a>
-    <a href="#/my" data-r="my">Sign in</a>
+    <a href="#/scrims" data-r="scrims" hidden>Scrims</a>
+    <a href="#/my" data-r="my" hidden>Sign in</a>
   </nav>
 </div></header>
 
@@ -527,7 +528,8 @@ footer{border-top:1px solid var(--line)}
 <script src="vendor/ScrollTrigger.min.js"></script>
 <script src="vendor/ScrollSmoother.min.js"></script>
 <script src="vendor/SplitText.min.js"></script>
-<script src="account.js?v=2"></script>
+<script src="account.js?v=3"></script>
+<script src="scrims.js?v=1"></script>
 
 <script>
 'use strict';
@@ -2024,7 +2026,8 @@ function route() {
   else if (page === 'clubs') app.innerHTML = clubsPage();
   else if (page === 'club') app.innerHTML = clubPage(decodeURIComponent(arg));
   else if (page === 'fc') { app.innerHTML = fcPage(decodeURIComponent(arg)); bindAccount(); }
-  else if (page === 'my') { app.innerHTML = accountPage(); bindAccount(); }
+  else if (page === 'my') { app.innerHTML = accountPage(); bindAccount(); bindLink(); }
+  else if (page === 'scrims') { app.innerHTML = scrimsPage(arg); bindScrims(); }
   else if (page === 'transfers') { app.innerHTML = transfersPage(); bindTransfers(); }
   else if (page === 'players') {
     app.innerHTML = playersPage(); drawGrid();
@@ -2171,10 +2174,10 @@ window.addEventListener('hashchange', () => pixelate(() => {
 
 // Новое состояние из базы (после действия — без перерисовки: её делает вызвавший)
 function apply(st) { lastSig = sig(st); S = build(st); }
-const sig = st => JSON.stringify([st.teams, st.players, st.transfers]) + JSON.stringify(hub) + JSON.stringify(faces) + JSON.stringify(L) + JSON.stringify(Object.values(COMPS).map(c => Object.values(c.ms).map(x => [x.matches, x.rows]))) + JSON.stringify(FC) + JSON.stringify(MV?.moves) + acSig();
+const sig = st => JSON.stringify([st.teams, st.players, st.transfers]) + JSON.stringify(hub) + JSON.stringify(faces) + JSON.stringify(L) + JSON.stringify(Object.values(COMPS).map(c => Object.values(c.ms).map(x => [x.matches, x.rows]))) + JSON.stringify(FC) + JSON.stringify(MV?.moves) + acSig() + scSig();
 async function refresh() {
   try {
-    const [st] = await Promise.all([loadDraft(), loadHub(), loadFaces(), loadLeague(), loadMaster(), loadFriday(), loadMoves(), whoami(), loadAccounts()]);
+    const [st] = await Promise.all([loadDraft(), loadHub(), loadFaces(), loadLeague(), loadMaster(), loadFriday(), loadMoves(), whoami(), loadAccounts().then(loadScrims)]);
     // Перерисовываем, только если что-то поменялось: не сбиваем поиск, открытую карточку и набранное предложение
     if (sig(st) !== lastSig) {
       apply(st);
