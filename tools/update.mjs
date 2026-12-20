@@ -6,6 +6,7 @@
 //  - Friday Cup: registered teams of the current edition -> friday.json (+ new team logos in logos/).
 //  - Master League / Excellence League seasons in progress (master-s2.json, excellence-s2.json, ...): results,
 //    technical results, table, season player stats (per-match rows kept in league-stats.json).
+//  - Transfers between league clubs, found by comparing the rosters -> moves.json.
 // Changes nothing when the Hub does not answer or a page does not load.
 import { chromium } from 'playwright';
 import fs from 'node:fs';
@@ -450,11 +451,56 @@ async function leagues() {
   }
 }
 
+// ---------- Transfers between Master League / Excellence League clubs ----------
+// Compares the rosters of the current seasons with moves.json "home" (the club each Hub profile belongs to).
+// A player can be registered in both leagues, drop out of a roster and come back, so a move counts only when
+// the home club no longer has the player and another club does. lists: [{league, teams}], Master League first.
+function applyMoves(M, lists, at) {
+  const now = {}, who = {}; let changed = false;
+  for (const { league, teams } of lists) {
+    for (const t of [...teams].sort((a, b) => !!a.left - !!b.left)) {
+      if (!t.hub) continue;
+      const c = { color: t.color, league, logo: t.logo, name: t.name }, o = M.clubs[t.hub];
+      if (!o || Object.keys(c).some(k => o[k] !== c[k])) { M.clubs[t.hub] = c; changed = true; }
+      for (const r of t.roster || []) if (r[3]) { (now[r[3]] ||= []).push(t.hub); who[r[3]] ||= r; }
+    }
+  }
+  for (const [pid, hubs] of Object.entries(now)) {
+    const home = M.home[pid];
+    if (home && hubs.includes(home)) continue;
+    M.home[pid] = hubs[0]; changed = true;
+    if (!home) continue;   // впервые в лигах — это не переход
+    M.moves.unshift([at, pid, who[pid][0], who[pid][1], home, hubs[0]]);
+    log(`transfer: ${who[pid][0]} ${M.clubs[home]?.name} -> ${M.clubs[hubs[0]].name}`);
+  }
+  return changed;
+}
+
+function movesSerialize(M) {
+  const J = JSON.stringify, obj = o => `{\n${Object.entries(o).map(([k, v]) => `    ${J(k)}: ${J(v)}`).join(',\n')}\n  }`;
+  return `{\n  "_comment": ${J(M._comment)},\n  "updated": ${J(M.updated)},\n  "clubs": ${obj(M.clubs)},\n  "home": ${obj(M.home)},\n  "moves": [\n${M.moves.map(x => '    ' + J(x)).join(',\n')}\n  ]\n}\n`;
+}
+
+async function moves() {
+  if (!fs.existsSync(f('moves.json'))) return;
+  const M = readJson('moves.json'), lists = [];
+  for (const league of ['master', 'excellence']) {
+    // последний сезон, в котором уже есть заявки команд (завершённый тоже: игроки остаются в своих клубах)
+    const s = [...(readJson(`${league}.json`).seasons || [])].reverse().find(s => s.file && !s.soon && /^[\w.-]+\.json$/.test(s.file)
+      && fs.existsSync(f(s.file)) && (readJson(s.file).teams || []).some(t => t.roster?.length));
+    if (s) lists.push({ league, teams: readJson(s.file).teams });
+  }
+  const at = new Date().toISOString().slice(0, 19) + 'Z';
+  if (!applyMoves(M, lists, at)) return;
+  M.updated = kyivDate();
+  fs.writeFileSync(f('moves.json'), movesSerialize(M));
+}
+
 // ---------- run ----------
 browser = await chromium.launch();
 const ctx = await browser.newContext({ locale: 'ru-RU', timezoneId: 'Europe/Kyiv' });
 page = await ctx.newPage();
-for (const [name, fn] of [['draft', draft], ['friday', friday], ['leagues', leagues]]) {
+for (const [name, fn] of [['draft', draft], ['friday', friday], ['leagues', leagues], ['moves', moves]]) {
   try { await fn(); } catch (e) { console.error(`${name} failed:`, e.message); process.exitCode = 1; }
 }
 await browser.close();

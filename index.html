@@ -359,6 +359,30 @@ details.rules dt{font-weight:800}details.rules dd{margin:0;color:var(--mut)}
 button.btn{border:0;cursor:pointer}
 button.btn.no{background:#3b1220;color:#fecaca;border:1px solid #7f1d1d}
 button.btn:disabled{opacity:.5;cursor:default}
+/* плашка о переходе между клубами лиг */
+.mvs{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,460px),1fr))}
+.mv{position:relative;overflow:hidden;display:grid;grid-template-columns:84px 1fr;gap:6px 16px;align-items:center;padding:16px 18px;border:1px solid var(--line);border-radius:var(--r);
+  background:linear-gradient(105deg,color-mix(in srgb,var(--fc) 26%,var(--panel)) 0,var(--panel) 42%,var(--panel) 52%,color-mix(in srgb,var(--tc) 38%,var(--panel)) 100%)}
+.mv::before{content:'';position:absolute;inset:0 auto 0 0;width:4px;background:linear-gradient(var(--fc),var(--tc))}
+.mv .ava{position:relative;overflow:hidden;width:84px;height:84px;border-radius:2px;display:grid;place-items:center;background:#0d1320;border:2px solid color-mix(in srgb,var(--tc) 70%,transparent)}
+.mv .ava[data-p]{cursor:pointer}
+.mv .ava img{position:absolute;left:50%;top:50%;max-width:none;height:auto}
+.mv .ava svg{width:56%;height:56%;opacity:.35;margin-top:14%}
+.mv .hd{display:flex;justify-content:space-between;gap:10px;color:var(--mut);font-size:1rem}
+.mv .off{font-size:.9375rem;padding:1px 7px;border-radius:2px;background:var(--hot);color:var(--ink);font-weight:800}
+.mv .nm{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:4px 0 8px}
+.mv h4{margin:0;font-size:1.5rem;overflow-wrap:anywhere}
+.mv .nm b{color:var(--hot);font-family:var(--mono);font-size:1.375rem;white-space:nowrap}
+.mv .rt{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:center}
+.mv .rt a,.mv .rt>span{display:flex;align-items:center;gap:8px;min-width:0;color:var(--txt);text-decoration:none;font-size:1.0625rem;line-height:1.2}
+.mv .rt .mlg{width:38px;height:38px;flex:none}
+.mv .rt .fr{color:var(--mut)}
+.mv .rt i{font-style:normal;color:var(--hot);font-weight:900;font-size:1.5rem}
+.mvmore{margin-top:14px}.mvmore summary{cursor:pointer;color:var(--hot);margin-bottom:14px}
+.mv .hd{align-items:center}.mv .hd span{white-space:nowrap}
+@media(max-width:560px){.mv{grid-template-columns:64px minmax(0,1fr);padding:14px}.mv .ava{width:64px;height:64px}
+  .mv>div:last-child{display:contents}.mv .hd{grid-column:1/-1}.mv .ava{grid-row:2}.mv .nm{grid-column:2;margin:0;flex-wrap:wrap}
+  .mv .rt{grid-column:1/-1;margin-top:8px}.mv .rt a,.mv .rt>span{flex-direction:column;text-align:center}.mv .rt a>span:last-child{overflow-wrap:anywhere}}
 .news{display:grid;gap:14px}
 .story{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
 .story .top{display:flex;align-items:center;gap:14px;padding:16px 18px;
@@ -646,7 +670,10 @@ async function loadMaster() {
   M = (M && MS[M.season]) || MS[defSeason()] || null;
 }
 // Friday Cup — еженедельный кубок на выбывание (friday.json): вместо сезонов — даты
-let FC = null;
+let FC = null, MV = null;   // MV — переходы между клубами лиг (moves.json, пишет бот)
+async function loadMoves() {
+  try { const r = await fetch('moves.json', {cache: 'no-cache'}); if (r.ok) MV = await r.json(); } catch (e) { /* без moves.json — без плашек о переходах */ }
+}
 async function loadFriday() {
   try { const r = await fetch('friday.json', {cache: 'no-cache'}); if (r.ok) FC = await r.json(); } catch (e) { /* без friday.json — без страницы кубка */ }
 }
@@ -1252,6 +1279,7 @@ function homeBody() {
   const fp = fedPlayers(), d = draftMap();
   return `<section><div class="sh"><h3>Tournaments</h3><a href="${HUB_FED}" target="_blank" rel="noopener">IFF on Strikers Hub ↗</a></div>
       <div class="tours">${homeTours()}</div></section>
+    ${movesSection(4)}
     <section><div class="sh"><h3>Best players</h3><span class="muted">all IFF leagues · Master League &amp; Excellence League</span></div>
       <div class="lbs four">
         ${fedLb('Goals', 'goals', fp, d)}
@@ -1648,15 +1676,19 @@ function careerOf(p) {
 function valueOf(p) {
   const K = careers();
   if (p._v && p._v.k === K) return p._v.v;
-  const c = careerOf(p);
+  const v = valueFrom(careerOf(p), () => (H(p) || {}).pos);
+  p._v = {k: K, v};
+  return v;
+}
+// Стоимость по карьере (строка из careers()); posOf — запасная позиция
+function valueFrom(c, posOf) {
   let v = null;
   if (c && c.apps) {
-    const pos = Object.entries(c.pos).sort((a, b) => b[1] - a[1])[0]?.[0] || (H(p) || {}).pos;
+    const pos = Object.entries(c.pos).sort((a, b) => b[1] - a[1])[0]?.[0] || posOf?.();
     const parts = VPART.map(([f, label]) => ({f, label, m: c.pts[f] * VALUE.scale}));
     const total = Math.max(VALUE.min, VALUE.base + parts.reduce((s, x) => s + x.m, 0));
     v = {role: roleOf(pos), name: VALUE.role[roleOf(pos)].name, pos, apps: c.apps, rating: c.rs / c.apps, parts, total};
   }
-  p._v = {k: K, v};
   return v;
 }
 const valTxt = v => v.parts.filter(x => Math.abs(x.m) >= 0.05).map(x => `${x.label} ${x.m < 0 ? '−' : '+'}${m(Math.abs(x.m))}`).join(', ') + `, base +${m(VALUE.base)}`;
@@ -1840,11 +1872,33 @@ function offerForm(me) {
     <button class="btn" id="tf-send">Send offer</button></div>`;
 }
 
+// ---- Переходы между клубами Master / Excellence: бот находит их по заявкам на Хабе (moves.json) ----
+function moveCard([at, pid, name, user, fh, th], d) {
+  const club = h => { const c = MV.clubs?.[h] || {name: '?'}, M = COMPS[c.league] && compDefault(c.league), t = (M?.teams || []).find(t => t.hub === h);
+    return {name: c.name, logo: c.logo, color: /^#[0-9a-f]{3,8}$/i.test(c.color || '') ? c.color : '#334155', href: t ? `#/${c.league}/${M.season}/${t.key}` : null}; };
+  const a = club(fh), b = club(th), dp = linkOf(d, {name, user}), K = careers();
+  const v = dp ? valueOf(dp) : valueFrom(K.byUser[(user || K.pid[pid] || '').toLowerCase()] || (!user && K.byName[name.toLowerCase()]) || null);
+  const side = (c, cls) => { const s = `${mlogo(c)}<span>${esc(c.name)}</span>`; return c.href ? `<a class="${cls}" href="${esc(c.href)}">${s}</a>` : `<span class="${cls}">${s}</span>`; };
+  return `<article class="mv" style="--fc:${esc(a.color)};--tc:${esc(b.color)}">
+    <div class="ava" ${dp ? `data-p="${esc(dp.id)}"` : ''}>${face(dp || {key: name.toLowerCase(), name: user || name})}</div>
+    <div><div class="hd"><span class="off">TRANSFER</span><span>${esc(localDay(at))}</span></div>
+      <div class="nm"><h4>${esc(name)}</h4>${v ? `<b title="Market value">${m(v.total)}</b>` : ''}</div>
+      <div class="rt">${side(a, 'fr')}<i aria-label="to">→</i>${side(b, 'to')}</div></div></article>`;
+}
+// n — сколько последних показать (главная); без n — вся история
+function movesSection(n) {
+  const all = [...(MV?.moves || [])].sort((a, b) => new Date(b[0]) - new Date(a[0]));
+  if (!all.length) return '';
+  const d = draftMap(), top = all.slice(0, n || 8), rest = n ? [] : all.slice(8), cards = l => `<div class="mvs">${l.map(x => moveCard(x, d)).join('')}</div>`;
+  return `<section><div class="sh"><h3>${n ? 'Latest transfers' : 'League transfers'}</h3>${n ? `<a href="#/transfers">All ${all.length} transfers →</a>` : `<span class="muted">${all.length} moves · from Strikers Hub rosters</span>`}</div>
+    ${cards(top)}${rest.length ? `<details class="mvmore"><summary>Show ${rest.length} earlier</summary>${cards(rest)}</details>` : ''}</section>`;
+}
+
 function transfersPage() {
   const head = `<div class="hero"><div class="wrap">
-      <div class="kick">Draft League</div><h1 class="gold">Transfers</h1>
-      <p>Captains buy and sell players between clubs and sign free agents directly. Money moves from club to club, and every player who moves gets a ${S.cfg?.ban_days ?? 3}-day transfer ban.</p>`;
-  if (!S.transfers) return head + `</div></div><div class="wrap"><section><div class="soon">The transfer market opens soon.</div></section></div>`;
+      <div class="kick">Master League · Excellence League · Draft League</div><h1 class="gold">Transfers</h1>
+      <p>Moves between league clubs appear here by themselves, from the rosters on Strikers Hub. In the Draft League captains buy and sell players between clubs and sign free agents directly. Money moves from club to club, and every player who moves gets a ${S.cfg?.ban_days ?? 3}-day transfer ban.</p>`;
+  if (!S.transfers) return head + `</div></div><div class="wrap">${movesSection()}<section><div class="soon">The Draft League transfer market opens soon.</div></section></div>`;
   const T = S.transfers, done = T.filter(t => t.status === 'done'), pend = T.filter(t => t.status === 'pending');
   const vol = done.reduce((s, t) => s + +t.amount, 0);
   const top = [...done].sort((a, b) => b.amount - a.amount)[0];
@@ -1877,11 +1931,11 @@ function transfersPage() {
         <div class="stat"><b>${top ? esc((PL(top.player_id) || {}).name || '?') : '—'}</b><span>Biggest fee · ${top ? m(top.amount) : '—'}</span></div>
         <div class="stat"><b>${pend.length}</b><span>Open offers</span></div>
       </div></div></div>
-    <div class="wrap">${mePart}
+    <div class="wrap">${mePart}${movesSection()}
       ${!ME ? `<section><div class="box muted">Captains: open your captain link (the same one as on the draft site, but on this page) to make offers.
         Free agents get their own link from the host.</div></section>` : ''}
       <section class="grid2" style="align-items:start">
-        <div><div class="sh"><h3>Transfer news</h3></div><div class="news">${done.length ? done.map(story).join('') : '<div class="soon">No transfers yet. The first deal will be all over the news.</div>'}</div></div>
+        <div><div class="sh"><h3>Draft League news</h3></div><div class="news">${done.length ? done.map(story).join('') : '<div class="soon">No transfers yet. The first deal will be all over the news.</div>'}</div></div>
         <div>
           <div class="sh"><h3>Club banks</h3></div>
           <div class="tw"><table><thead><tr><th>Club</th><th class="r">Bank</th><th class="r">Players</th></tr></thead><tbody>
@@ -2111,10 +2165,10 @@ window.addEventListener('hashchange', () => pixelate(() => {
 
 // Новое состояние из базы (после действия — без перерисовки: её делает вызвавший)
 function apply(st) { lastSig = sig(st); S = build(st); }
-const sig = st => JSON.stringify([st.teams, st.players, st.transfers]) + JSON.stringify(hub) + JSON.stringify(faces) + JSON.stringify(L) + JSON.stringify(Object.values(COMPS).map(c => Object.values(c.ms).map(x => [x.matches, x.rows]))) + JSON.stringify(FC);
+const sig = st => JSON.stringify([st.teams, st.players, st.transfers]) + JSON.stringify(hub) + JSON.stringify(faces) + JSON.stringify(L) + JSON.stringify(Object.values(COMPS).map(c => Object.values(c.ms).map(x => [x.matches, x.rows]))) + JSON.stringify(FC) + JSON.stringify(MV?.moves);
 async function refresh() {
   try {
-    const [st] = await Promise.all([loadDraft(), loadHub(), loadFaces(), loadLeague(), loadMaster(), loadFriday(), whoami()]);
+    const [st] = await Promise.all([loadDraft(), loadHub(), loadFaces(), loadLeague(), loadMaster(), loadFriday(), loadMoves(), whoami()]);
     // Перерисовываем, только если что-то поменялось: не сбиваем поиск, открытую карточку и набранное предложение
     if (sig(st) !== lastSig) {
       apply(st);
