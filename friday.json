@@ -1,6 +1,6 @@
 {
   "_comment": "IntlFF | Friday Cup — еженедельный кубок на выбывание (до 16 команд). editions — по одному на пятницу, id = дата (YYYY-MM-DD). teams — зарегистрированные команды (key, name, hub = id команды на Хабе, logo). bracket — раунды сетки, когда она появится: [{name, matches: [[id матча на Хабе или null, дома, в гостях, голы, голы]]}] (ключи команд; null — соперник ещё не известен). winner — ключ победителя.",
-  "updated": "2026-12-21",
+  "updated": "2026-12-22",
   "cup": {
     "name": "Friday Cup",
     "about": "Weekly IFF knockout cup, every Friday. Up to 16 teams, one match per tie: lose once and you are out, the last team standing wins.",
@@ -606,7 +606,7 @@
           "hub": "d9fc3380-f795-4890-8a5d-0fba9fd9d1d6",
           "logo": "logos/t-dragoes-cf.webp",
           "country": "",
-          "players": "7/7"
+          "players": "6/7"
         },
         {
           "key": "acheron-fc",
