@@ -647,6 +647,30 @@
           "logo": "logos/t-respin-fc.webp",
           "country": "",
           "players": "7/7"
+        },
+        {
+          "key": "gaychester-city",
+          "name": "Gaychester City",
+          "hub": "335e107c-cdac-440c-a26b-23a23e841745",
+          "logo": "logos/t-gaychester-city.webp",
+          "country": "",
+          "players": "7/7"
+        },
+        {
+          "key": "mcgoan-fc",
+          "name": "Mcgoan FC",
+          "hub": "12c7f63b-5d94-44ed-9b2f-b042d2016258",
+          "logo": "logos/t-mcgoan-fc.webp",
+          "country": "",
+          "players": "7/7"
+        },
+        {
+          "key": "leicester-city-fc",
+          "name": "Leicester City FC",
+          "hub": "7a4a3ce5-1003-406d-be81-5d3d4fcd2381",
+          "logo": "logos/ml-leicester-city-fc.webp",
+          "country": "",
+          "players": "6/7"
         }
       ],
       "bracket": [],

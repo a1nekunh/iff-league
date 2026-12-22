@@ -1,6 +1,6 @@
 {
   "_comment": "Transfers between Master League and Excellence League clubs, found by tools/update.mjs from the rosters on Strikers Hub. clubs: Hub team id -> club. home: Hub profile id -> club the player belongs to. moves, newest first: [time, profile id, name, Hub user, from club, to club]. A player registered in two leagues moves only after leaving the home club.",
-  "updated": "2026-12-21",
+  "updated": "2026-12-22",
   "clubs": {
     "059d4aed-c673-4d76-86bd-5b54cca40ce5": {"color":"#9333ea","league":"excellence","logo":"logos/t-fc-aero.webp","name":"Fc Aero"},
     "0ea8f81b-41d5-43aa-934b-0836969109bc": {"color":"#7c3aed","league":"master","logo":"logos/t-werder-veremem.webp","name":"Werder Veremem"},
@@ -92,7 +92,7 @@
     "63ca39b2-3c97-48b5-b803-d4c8f73e7061": "0ea8f81b-41d5-43aa-934b-0836969109bc",
     "679e695b-c458-4de8-8eed-b9137377a1b4": "8cf25878-c770-4e74-b368-f33d247743ce",
     "684b30bd-5dcf-4daf-8f45-682a52f6afa5": "fa3456d4-f80c-487c-a0fd-9935d0234698",
-    "68f39c8a-888e-430a-80ad-1cc8efd6ac5d": "d483f02e-8f15-4416-ac2b-d5ba9b86976a",
+    "68f39c8a-888e-430a-80ad-1cc8efd6ac5d": "de105996-fb21-4b2f-9f80-ec0af9668002",
     "68fe26bf-bd9a-4594-8997-3b0a345c6335": "335e107c-cdac-440c-a26b-23a23e841745",
     "69901b71-a188-4e4f-8c06-8cff80918568": "5d2b9120-39a2-4688-ba8c-42c3234b1b94",
     "6a057530-4edf-46ef-8bd2-857c54b92773": "b0630384-754a-4c01-b46c-ada47bc277f9",
@@ -211,6 +211,7 @@
     "6bce8bd8-d9c5-4593-846d-afd90a869202": "9a71268b-00ba-4585-9b30-ad39604eab3f"
   },
   "moves": [
+    ["2026-12-22T18:36:34Z","68f39c8a-888e-430a-80ad-1cc8efd6ac5d","CUGULİ","cuguliiiis","d483f02e-8f15-4416-ac2b-d5ba9b86976a","de105996-fb21-4b2f-9f80-ec0af9668002"],
     ["2026-12-20T18:41:31Z","1a57ff10-83c4-4c8b-85cc-78032f50c7eb","Birdy","tbirdy57","8cf25878-c770-4e74-b368-f33d247743ce","b4b92b97-10dc-4350-bd59-f07df648f7bb"],
     ["2026-12-20T18:41:31Z","f33fea51-4d4c-4c4d-bb6c-2c3173bc8c0d","hahamat2011","hahamat2011","de105996-fb21-4b2f-9f80-ec0af9668002","d9fc3380-f795-4890-8a5d-0fba9fd9d1d6"],
     ["2026-12-19T20:30:00+02:00","ad790bb3-047c-447a-b911-49261555aaa5","Vil","vil2106","7a4a3ce5-1003-406d-be81-5d3d4fcd2381","d9fc3380-f795-4890-8a5d-0fba9fd9d1d6"],
