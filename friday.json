@@ -590,7 +590,7 @@
           "hub": "5d2b9120-39a2-4688-ba8c-42c3234b1b94",
           "logo": "logos/t-dingil-city.png",
           "country": "Turkey",
-          "players": "7/7"
+          "players": "6/7"
         },
         {
           "key": "latajace-swinie",
@@ -629,6 +629,22 @@
           "name": "Zwario Academy",
           "hub": "642092f2-9245-490d-8e5c-222a73521ae7",
           "logo": "logos/t-zwario-academy.webp",
+          "country": "",
+          "players": "7/7"
+        },
+        {
+          "key": "c-warriors",
+          "name": "C Warriors",
+          "hub": "d483f02e-8f15-4416-ac2b-d5ba9b86976a",
+          "logo": "logos/t-c-warriors.webp",
+          "country": "",
+          "players": "7/7"
+        },
+        {
+          "key": "respin-fc",
+          "name": "RESPIN FC",
+          "hub": "946ea634-e4e1-4db9-a416-8a3af8c5e473",
+          "logo": "logos/t-respin-fc.webp",
           "country": "",
           "players": "7/7"
         }
