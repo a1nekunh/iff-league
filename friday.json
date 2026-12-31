@@ -557,11 +557,11 @@
       "winner": "traktora-fc"
     },
     {
-      "id": "2026-12-25",
+      "id": "2026-12-22",
       "hub": "968418b5-e504-47fc-b974-acd701f50287",
-      "start": "2026-12-25T20:00:00+02:00",
-      "regCloses": "2026-12-25T19:30:00+02:00",
-      "status": "Upcoming",
+      "start": "2026-12-22T20:00:00+02:00",
+      "regCloses": "2026-12-22T19:30:00+02:00",
+      "status": "Completed",
       "cup": {
         "maxTeams": 32,
         "format": "Single elimination · 8–32 teams",
@@ -575,14 +575,6 @@
           "logo": "logos/t-5-dudes-1-goal.webp",
           "country": "European Union",
           "players": "7/7"
-        },
-        {
-          "key": "castrum",
-          "name": "Castrum",
-          "hub": "de105996-fb21-4b2f-9f80-ec0af9668002",
-          "logo": "logos/t-castrum.webp",
-          "country": "Turkey",
-          "players": "6/7"
         },
         {
           "key": "dingil-city",
@@ -641,14 +633,6 @@
           "players": "7/7"
         },
         {
-          "key": "respin-fc",
-          "name": "RESPIN FC",
-          "hub": "946ea634-e4e1-4db9-a416-8a3af8c5e473",
-          "logo": "logos/t-respin-fc.webp",
-          "country": "",
-          "players": "7/7"
-        },
-        {
           "key": "gaychester-city",
           "name": "Gaychester City",
           "hub": "335e107c-cdac-440c-a26b-23a23e841745",
@@ -681,8 +665,134 @@
           "players": "7/7"
         }
       ],
-      "bracket": [],
-      "winner": null
+      "bracket": [
+        {
+          "name": "Round of 16",
+          "matches": [
+            [
+              null,
+              "fc-dinamo-tbilisi",
+              "Bye",
+              null,
+              null
+            ],
+            [
+              "f17dc7e0-4475-4f91-b9aa-105964d72444",
+              "leicester-city-fc",
+              "c-warriors",
+              2,
+              1
+            ],
+            [
+              null,
+              "dragoes-cf",
+              "Bye",
+              null,
+              null
+            ],
+            [
+              "7939db4f-45a0-44f0-a4e8-3eaea8bd1343",
+              "latajace-swinie",
+              "gaychester-city",
+              1,
+              7
+            ],
+            [
+              null,
+              "dingil-city",
+              "Bye",
+              null,
+              null
+            ],
+            [
+              "865c1564-0a52-405c-9373-16a49b1984ab",
+              "5-dudes-1-goal",
+              "mcgoan-fc",
+              3,
+              0
+            ],
+            [
+              null,
+              "zwariofc",
+              "Bye",
+              null,
+              null
+            ],
+            [
+              "6b29c2ef-5f84-43d6-b8dd-e66a44d90323",
+              "acheron-fc",
+              "zwario-academy",
+              6,
+              3
+            ]
+          ]
+        },
+        {
+          "name": "Quarter-finals",
+          "matches": [
+            [
+              "f259a2c4-fa45-43c8-8e28-de9bd7f0941c",
+              "fc-dinamo-tbilisi",
+              "leicester-city-fc",
+              2,
+              3
+            ],
+            [
+              "cba65959-447f-4e6a-b788-2d91467a6a9e",
+              "dragoes-cf",
+              "gaychester-city",
+              3,
+              7
+            ],
+            [
+              "1c7c967a-130f-4778-9fff-8eb852d14dbf",
+              "dingil-city",
+              "5-dudes-1-goal",
+              0,
+              5
+            ],
+            [
+              "b635b217-cc7c-45d1-80a8-25d9067619ea",
+              "zwariofc",
+              "acheron-fc",
+              1,
+              2
+            ]
+          ]
+        },
+        {
+          "name": "Semi-finals",
+          "matches": [
+            [
+              "f805eb1f-7603-4d91-a46d-070bc4611777",
+              "leicester-city-fc",
+              "gaychester-city",
+              0,
+              4
+            ],
+            [
+              "a0c31a62-890e-4dc1-b68b-bb39c43a73e8",
+              "5-dudes-1-goal",
+              "acheron-fc",
+              1,
+              0
+            ]
+          ]
+        },
+        {
+          "name": "Final",
+          "matches": [
+            [
+              "dd6690b3-58a4-4c45-8922-1e4014c2e411",
+              "gaychester-city",
+              "5-dudes-1-goal",
+              4,
+              1
+            ]
+          ]
+        }
+      ],
+      "winner": "gaychester-city"
     },
     {
       "id": "2026-12-30",
