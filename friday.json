@@ -1,6 +1,6 @@
 {
   "_comment": "IntlFF | Friday Cup — еженедельный кубок на выбывание (до 16 команд). editions — по одному на пятницу, id = дата (YYYY-MM-DD). teams — зарегистрированные команды (key, name, hub = id команды на Хабе, logo). bracket — раунды сетки, когда она появится: [{name, matches: [[id матча на Хабе или null, дома, в гостях, голы, голы]]}] (ключи команд; null — соперник ещё не известен). winner — ключ победителя.",
-  "updated": "2026-12-22",
+  "updated": "2026-12-31",
   "cup": {
     "name": "Friday Cup",
     "about": "Weekly IFF knockout cup, every Friday. Up to 16 teams, one match per tie: lose once and you are out, the last team standing wins.",
@@ -679,6 +679,292 @@
           "logo": "logos/ml-fc-dinamo-tbilisi.webp",
           "country": "",
           "players": "7/7"
+        }
+      ],
+      "bracket": [],
+      "winner": null
+    },
+    {
+      "id": "2026-12-30",
+      "hub": "866c51af-8bcb-4499-badb-bbcc5da520d1",
+      "start": "2026-12-30T20:00:00+02:00",
+      "regCloses": "2026-12-30T19:30:00+02:00",
+      "status": "Completed",
+      "cup": {
+        "maxTeams": 32,
+        "format": "Single elimination · 8–32 teams",
+        "about": "Weekly IFF knockout cup, every Friday. Up to 32 teams, one match per tie: lose once and you are out, the last team standing wins."
+      },
+      "teams": [
+        {
+          "key": "5-dudes-1-goal",
+          "name": "5 Dudes 1 Goal",
+          "hub": "59258edf-cd17-4818-8e1e-8498738d7c7d",
+          "logo": "logos/t-5-dudes-1-goal.webp",
+          "country": "European Union",
+          "players": ""
+        },
+        {
+          "key": "dingil-city",
+          "name": "Dingil City",
+          "hub": "5d2b9120-39a2-4688-ba8c-42c3234b1b94",
+          "logo": "logos/t-dingil-city.png",
+          "country": "Turkey",
+          "players": ""
+        },
+        {
+          "key": "dragoes-cf",
+          "name": "Dragões CF",
+          "hub": "d9fc3380-f795-4890-8a5d-0fba9fd9d1d6",
+          "logo": "logos/t-dragoes-cf.webp",
+          "country": "",
+          "players": ""
+        },
+        {
+          "key": "acheron-fc",
+          "name": "Acheron FC",
+          "hub": "fa3456d4-f80c-487c-a0fd-9935d0234698",
+          "logo": "logos/t-acheron-fc.png",
+          "country": "",
+          "players": ""
+        },
+        {
+          "key": "castrum",
+          "name": "Castrum",
+          "hub": "de105996-fb21-4b2f-9f80-ec0af9668002",
+          "logo": "logos/t-castrum.webp",
+          "country": "Turkey",
+          "players": ""
+        },
+        {
+          "key": "latajace-swinie",
+          "name": "Latające Świnie",
+          "hub": "d6d03401-8f07-4b7f-a2c1-e02bc0a39403",
+          "logo": "logos/t-latajace-swinie.webp",
+          "country": "European Union",
+          "players": ""
+        },
+        {
+          "key": "uboj-swini",
+          "name": "Ubój Świni",
+          "hub": "c99a9ce8-d126-4b90-8681-732f6a6bc35e",
+          "logo": "logos/t-uboj-swini.webp",
+          "country": "European Union",
+          "players": ""
+        },
+        {
+          "key": "c-warriors",
+          "name": "C Warriors",
+          "hub": "d483f02e-8f15-4416-ac2b-d5ba9b86976a",
+          "logo": "logos/t-c-warriors.webp",
+          "country": "",
+          "players": ""
+        },
+        {
+          "key": "zwariofc",
+          "name": "ZwarioFC",
+          "hub": "acb24020-242e-43f7-8dd8-571bd721e8aa",
+          "logo": "logos/t-zwariofc.webp",
+          "country": "",
+          "players": ""
+        },
+        {
+          "key": "fc-dinamo-tbilisi",
+          "name": "FC Dinamo Tbilisi",
+          "hub": "9a71268b-00ba-4585-9b30-ad39604eab3f",
+          "logo": "logos/ml-fc-dinamo-tbilisi.webp",
+          "country": "",
+          "players": ""
+        },
+        {
+          "key": "beyond-extreme-fc",
+          "name": "BEYOND EXTREME FC",
+          "hub": "f5af83c1-4c16-4b68-ab6e-6a233b3481ad",
+          "logo": "logos/t-beyond-extreme-fc.webp",
+          "country": "European Union",
+          "players": ""
+        },
+        {
+          "key": "elf7ol-club",
+          "name": "ELF7OL CLUB",
+          "hub": "e7ab697f-7d4a-4fc0-9c85-d5960d020fb8",
+          "logo": "logos/t-elf7ol-club.webp",
+          "country": "Egypt",
+          "players": ""
+        },
+        {
+          "key": "choco-fc",
+          "name": "Choco FC",
+          "hub": "9310d50a-dcc9-4c08-8a14-2906c971c306",
+          "logo": "logos/t-choco-fc.webp",
+          "country": "European Union",
+          "players": ""
+        },
+        {
+          "key": "respin-fc",
+          "name": "RESPIN FC",
+          "hub": "946ea634-e4e1-4db9-a416-8a3af8c5e473",
+          "logo": "logos/t-respin-fc.webp",
+          "country": "",
+          "players": ""
+        }
+      ],
+      "bracket": [
+        {
+          "name": "Round of 16",
+          "matches": [
+            [
+              null,
+              "dingil-city",
+              "Bye",
+              null,
+              null
+            ],
+            [
+              "917c9a70-025b-4c9c-aab4-3b50b7c634a8",
+              "fc-dinamo-tbilisi",
+              "dragoes-cf",
+              4,
+              5
+            ],
+            [
+              "53f5ff27-7ebf-49fb-bdd8-8bff22f251dd",
+              "beyond-extreme-fc",
+              "latajace-swinie",
+              1,
+              10
+            ],
+            [
+              "a39dfa0e-7eff-46ff-85b0-37f4ece62d8c",
+              "respin-fc",
+              "5-dudes-1-goal",
+              0,
+              7
+            ],
+            [
+              null,
+              "elf7ol-club",
+              "Bye",
+              null,
+              null
+            ],
+            [
+              "0ddb510d-d4bc-44f6-a159-3f801e068f92",
+              "acheron-fc",
+              "c-warriors",
+              3,
+              0
+            ],
+            [
+              "9107a7ef-3828-4a40-b223-7df7ba49c0bf",
+              "zwariofc",
+              "choco-fc",
+              0,
+              3
+            ],
+            [
+              "8148fdc4-c59a-4f47-8b98-ef755618a55a",
+              "castrum",
+              "uboj-swini",
+              3,
+              1
+            ]
+          ]
+        },
+        {
+          "name": "Quarter-finals",
+          "matches": [
+            [
+              "ccad444e-f0ea-49e7-8429-84f289ac2abb",
+              "dingil-city",
+              "dragoes-cf",
+              1,
+              5
+            ],
+            [
+              "562b7afe-b0b6-4699-b6aa-e3bc93b8d9b3",
+              "latajace-swinie",
+              "5-dudes-1-goal",
+              1,
+              7
+            ],
+            [
+              "6c96b6cb-42b1-4256-90cd-08be2d67aa89",
+              "elf7ol-club",
+              "acheron-fc",
+              0,
+              3
+            ],
+            [
+              "3174aa12-6122-42bd-9be3-6a443a778365",
+              "choco-fc",
+              "castrum",
+              5,
+              0
+            ]
+          ]
+        },
+        {
+          "name": "Semi-finals",
+          "matches": [
+            [
+              "32a6bf0a-ec68-454c-9db2-a58c0e006296",
+              "dragoes-cf",
+              "5-dudes-1-goal",
+              1,
+              2
+            ],
+            [
+              "c226d955-d52c-4312-8780-c461729fd6ea",
+              "acheron-fc",
+              "choco-fc",
+              2,
+              4
+            ]
+          ]
+        },
+        {
+          "name": "Final",
+          "matches": [
+            [
+              "a9a3fc93-8944-4392-a005-50975029bd63",
+              "5-dudes-1-goal",
+              "choco-fc",
+              4,
+              1
+            ]
+          ]
+        }
+      ],
+      "winner": "5-dudes-1-goal"
+    },
+    {
+      "id": "2027-01-06",
+      "hub": "97e00f8a-d8c5-4619-98dd-83259b5834fb",
+      "start": "2027-01-06T20:00:00+02:00",
+      "regCloses": "2027-01-06T19:30:00+02:00",
+      "status": "Upcoming",
+      "cup": {
+        "maxTeams": 32,
+        "format": "Single elimination · 8–32 teams",
+        "about": "Weekly IFF knockout cup, every Friday. Up to 32 teams, one match per tie: lose once and you are out, the last team standing wins."
+      },
+      "teams": [
+        {
+          "key": "dingil-city",
+          "name": "Dingil City",
+          "hub": "5d2b9120-39a2-4688-ba8c-42c3234b1b94",
+          "logo": "logos/t-dingil-city.png",
+          "country": "Turkey",
+          "players": ""
+        },
+        {
+          "key": "5-dudes-1-goal",
+          "name": "5 Dudes 1 Goal",
+          "hub": "59258edf-cd17-4818-8e1e-8498738d7c7d",
+          "logo": "logos/t-5-dudes-1-goal.webp",
+          "country": "European Union",
+          "players": ""
         }
       ],
       "bracket": [],
